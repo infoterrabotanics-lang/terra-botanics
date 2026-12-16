@@ -1,5 +1,12 @@
 import React from 'react';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import {
+  Image,
+  Pressable,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import { COLORS, LAYOUT } from '../theme/colors';
 import { FooterSection } from './FooterSection';
@@ -19,6 +26,9 @@ export function CtaFooterBand({
   onReadMorePress,
   onScrollToTop,
 }: CtaFooterBandProps) {
+  const { width } = useWindowDimensions();
+  const compact = width < 900;
+
   return (
     <View style={styles.bottomStrip}>
       {/* Clipped Background Image + Dark Overlay */}
@@ -32,8 +42,8 @@ export function CtaFooterBand({
       </View>
 
       {/* Overlapping Green CTA Banner */}
-      <View style={styles.ctaContainer}>
-        <View style={styles.ctaCard}>
+      <View style={[styles.ctaContainer, compact && styles.ctaContainerCompact]}>
+        <View style={[styles.ctaCard, compact && styles.ctaCardCompact]}>
           <View style={styles.leafDecorLeft} pointerEvents="none">
             <MaterialCommunityIcons
               name="leaf"
@@ -49,11 +59,13 @@ export function CtaFooterBand({
             />
           </View>
 
-          <Text style={styles.ctaHeading}>
+          <Text style={[styles.ctaHeading, compact && styles.ctaHeadingCompact]}>
             Looking for Free Soil Advice{'\n'}or Bulk Organic Manure Orders?
           </Text>
 
-          <View style={styles.ctaButtonsRow}>
+          <View
+            style={[styles.ctaButtonsRow, compact && styles.ctaButtonsRowCompact]}
+          >
             <Pressable style={styles.quoteBtn} onPress={onGetQuotePress}>
               <Text style={styles.quoteBtnText}>GET A QUOTE</Text>
               <Feather
@@ -73,7 +85,7 @@ export function CtaFooterBand({
 
       {/* Scroll to Top Button */}
       <Pressable
-        style={styles.scrollTopBtn}
+        style={[styles.scrollTopBtn, compact && styles.scrollTopBtnCompact]}
         onPress={onScrollToTop}
         accessibilityLabel="Scroll to top"
       >
@@ -214,5 +226,29 @@ const styles = StyleSheet.create({
     shadowRadius: 8,
     elevation: 5,
     zIndex: 10,
+  },
+  ctaContainerCompact: {
+    paddingHorizontal: 18,
+    marginTop: -40,
+  },
+  ctaCardCompact: {
+    flexDirection: 'column',
+    alignItems: 'flex-start',
+    paddingHorizontal: 22,
+    paddingVertical: 28,
+    gap: 20,
+  },
+  ctaHeadingCompact: {
+    fontSize: 20,
+    lineHeight: 28,
+    flex: undefined,
+  },
+  ctaButtonsRowCompact: {
+    flexWrap: 'wrap',
+    gap: 10,
+  },
+  scrollTopBtnCompact: {
+    right: 16,
+    bottom: 20,
   },
 });

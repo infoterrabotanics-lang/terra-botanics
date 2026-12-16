@@ -1,5 +1,11 @@
 import React from 'react';
-import { ImageBackground, StyleSheet, Text, View } from 'react-native';
+import {
+  ImageBackground,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { SERVICES_ITEMS, ServiceItem } from '../data/landingData';
 import { COLORS, LAYOUT } from '../theme/colors';
@@ -8,6 +14,9 @@ import { BotanicalBranchSketch } from './BrandSvg';
 const servicesBg = require('../../assets/images/services-bg.jpg');
 
 export function ServicesSection() {
+  const { width } = useWindowDimensions();
+  const compact = width < 900;
+
   const renderIcon = (icon: ServiceItem['icon']) => {
     switch (icon) {
       case 'calendar-check':
@@ -50,32 +59,49 @@ export function ServicesSection() {
       {/* Upper Dark Rustic Banner */}
       <ImageBackground
         source={servicesBg}
-        style={styles.bannerBg}
+        style={[styles.bannerBg, compact && styles.bannerBgCompact]}
         resizeMode="cover"
       >
         <View style={styles.bannerOverlay} />
-        <View style={styles.bannerContent}>
+        <View
+          style={[styles.bannerContent, compact && styles.bannerContentCompact]}
+        >
           <Text style={styles.eyebrow}>WHY CHOOSE TERRABOTANICS</Text>
-          <Text style={styles.headline}>
+          <Text style={[styles.headline, compact && styles.headlineCompact]}>
             Built to Support{'\n'}Every Harvest.
           </Text>
         </View>
       </ImageBackground>
 
       {/* Lower White Area with Subtle Leaf Sketches & Overlapping Cards */}
-      <View style={styles.lowerWhiteArea}>
-        <View style={styles.leftSketch} pointerEvents="none">
-          <BotanicalBranchSketch />
-        </View>
-        <View style={styles.rightSketch} pointerEvents="none">
-          <BotanicalBranchSketch flip />
-        </View>
+      <View
+        style={[styles.lowerWhiteArea, compact && styles.lowerWhiteAreaCompact]}
+      >
+        {!compact ? (
+          <>
+            <View style={styles.leftSketch} pointerEvents="none">
+              <BotanicalBranchSketch />
+            </View>
+            <View style={styles.rightSketch} pointerEvents="none">
+              <BotanicalBranchSketch flip />
+            </View>
+          </>
+        ) : null}
 
-        <View style={styles.cardsContainer}>
+        <View
+          style={[styles.cardsContainer, compact && styles.cardsContainerCompact]}
+        >
           <View style={styles.cardsGrid}>
             {SERVICES_ITEMS.map((item) => (
-              <View key={item.id} style={styles.serviceCard}>
-                <View style={styles.iconCircle}>{renderIcon(item.icon)}</View>
+              <View
+                key={item.id}
+                style={[styles.serviceCard, compact && styles.serviceCardCompact]}
+              >
+                <View
+                  style={[styles.iconCircle, compact && styles.iconCircleCompact]}
+                >
+                  {renderIcon(item.icon)}
+                </View>
                 <Text style={styles.cardTitle}>{item.title}</Text>
               </View>
             ))}
@@ -196,5 +222,35 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: COLORS.darkGreen,
     textAlign: 'center',
+  },
+  bannerBgCompact: {
+    height: 250,
+  },
+  bannerContentCompact: {
+    paddingHorizontal: 20,
+    paddingBottom: 40,
+  },
+  headlineCompact: {
+    fontSize: 30,
+    lineHeight: 38,
+  },
+  lowerWhiteAreaCompact: {
+    paddingBottom: 48,
+  },
+  cardsContainerCompact: {
+    marginTop: -60,
+    paddingHorizontal: 20,
+  },
+  serviceCardCompact: {
+    flex: undefined,
+    width: '100%',
+    minWidth: 0,
+    paddingVertical: 26,
+    gap: 16,
+  },
+  iconCircleCompact: {
+    width: 60,
+    height: 60,
+    borderRadius: 30,
   },
 });

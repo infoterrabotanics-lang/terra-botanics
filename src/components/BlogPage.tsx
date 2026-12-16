@@ -7,6 +7,7 @@ import {
   StyleSheet,
   Text,
   TextInput,
+  useWindowDimensions,
   View,
 } from 'react-native';
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
@@ -61,6 +62,11 @@ export function BlogPage({
   onSelectNav,
   onScrollToTop,
 }: BlogPageProps) {
+  const { width } = useWindowDimensions();
+  const compact = width < 900;
+  const galleryThumbSize = compact
+    ? Math.floor((width - LAYOUT.sectionPaddingHorizontal * 2 - 20) / 3)
+    : 103;
   const [posts, setPosts] = useState<BlogPost[]>(INITIAL_BLOG_POSTS);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
@@ -164,7 +170,7 @@ export function BlogPage({
   return (
     <View style={styles.pageRoot}>
       {/* Hero Banner */}
-      <View style={styles.heroBg}>
+      <View style={[styles.heroBg, compact && styles.heroBgCompact]}>
         <Image
           source={heroBg}
           style={[
@@ -177,8 +183,10 @@ export function BlogPage({
 
         <Navbar activeNavId={activeNavId} onSelectNav={onSelectNav} />
 
-        <View style={styles.heroContent}>
-          <Text style={styles.heroTitle}>Blog</Text>
+        <View style={[styles.heroContent, compact && styles.heroContentCompact]}>
+          <Text style={[styles.heroTitle, compact && styles.heroTitleCompact]}>
+            Blog
+          </Text>
           <View style={styles.breadcrumbRow}>
             <Pressable onPress={() => onSelectNav('home')}>
               <Text style={styles.breadcrumbLink}>Home</Text>
@@ -196,19 +204,19 @@ export function BlogPage({
       </View>
 
       {/* Main 2-Column Blog Content + Sidebar */}
-      <View style={styles.mainSection}>
-        <View style={styles.contentContainer}>
+      <View style={[styles.mainSection, compact && styles.mainSectionCompact]}>
+        <View style={[styles.contentContainer, compact && styles.contentContainerCompact]}>
           {/* Left Column: Either Single Article Detail View or Blog Feed */}
-          <View style={styles.postsColumn}>
+          <View style={[styles.postsColumn, compact && styles.postsColumnCompact]}>
             {activeArticle ? (
               <View style={styles.blogCard}>
                 <Image
                   source={resolvePostImage(activeArticle)}
-                  style={styles.blogCardImage}
+                  style={[styles.blogCardImage, compact && styles.blogCardImageCompact]}
                   resizeMode="cover"
                 />
 
-                <View style={styles.blogCardBody}>
+                <View style={[styles.blogCardBody, compact && styles.blogCardBodyCompact]}>
                   {/* Meta Row */}
                   <View style={styles.metaRow}>
                     <View style={styles.metaItem}>
@@ -239,7 +247,9 @@ export function BlogPage({
                   </View>
 
                   {/* Article Title */}
-                  <Text style={styles.detailTitle}>{activeArticle.title}</Text>
+                  <Text style={[styles.detailTitle, compact && styles.detailTitleCompact]}>
+                    {activeArticle.title}
+                  </Text>
 
                   {/* Intro Paragraphs */}
                   {(
@@ -254,7 +264,7 @@ export function BlogPage({
                   {activeArticle.sections?.map((sec, idx) => (
                     <View key={`sec-${idx}`} style={styles.detailSection}>
                       <View style={styles.sectionHr} />
-                      <Text style={styles.detailSubheading}>{sec.heading}</Text>
+                      <Text style={[styles.detailSubheading, compact && styles.detailSubheadingCompact]}>{sec.heading}</Text>
                       {sec.paragraphs.map((p, pIdx) => (
                         <Text key={`p-${pIdx}`} style={styles.detailPara}>
                           {p}
@@ -289,7 +299,7 @@ export function BlogPage({
                   {activeArticle.numberedBenefits ? (
                     <View style={styles.detailSection}>
                       <View style={styles.sectionHr} />
-                      <Text style={styles.detailSubheading}>
+                      <Text style={[styles.detailSubheading, compact && styles.detailSubheadingCompact]}>
                         {activeArticle.benefitsHeading ?? 'Key Benefits'}
                       </Text>
                       <View style={styles.benefitsList}>
@@ -309,12 +319,12 @@ export function BlogPage({
                   <View style={styles.detailPhotosRow}>
                     <Image
                       source={detailPhotoLeft}
-                      style={styles.detailPhotoCard}
+                      style={[styles.detailPhotoCard, compact && styles.detailPhotoCardCompact]}
                       resizeMode="cover"
                     />
                     <Image
                       source={detailPhotoRight}
-                      style={styles.detailPhotoCard}
+                      style={[styles.detailPhotoCard, compact && styles.detailPhotoCardCompact]}
                       resizeMode="cover"
                     />
                   </View>
@@ -322,31 +332,31 @@ export function BlogPage({
                   {/* Comparison Table */}
                   {activeArticle.comparisonRows ? (
                     <View style={styles.detailSection}>
-                      <Text style={styles.detailSubheading}>
+                      <Text style={[styles.detailSubheading, compact && styles.detailSubheadingCompact]}>
                         {activeArticle.comparisonHeading ??
                           'Organic vs Chemical Fertilizers'}
                       </Text>
                       <View style={styles.tableBox}>
                         <View style={styles.tableHeaderRow}>
-                          <Text style={[styles.tableCell, styles.tableHeaderText]}>
+                          <Text style={[styles.tableCell, styles.tableHeaderText, compact && styles.tableCellCompact]}>
                             Feature
                           </Text>
-                          <Text style={[styles.tableCell, styles.tableHeaderText]}>
+                          <Text style={[styles.tableCell, styles.tableHeaderText, compact && styles.tableCellCompact]}>
                             {activeArticle.comparisonColTitle ?? 'Organic Input'}
                           </Text>
-                          <Text style={[styles.tableCell, styles.tableHeaderText]}>
+                          <Text style={[styles.tableCell, styles.tableHeaderText, compact && styles.tableCellCompact]}>
                             Chemical Fertilizers
                           </Text>
                         </View>
                         {activeArticle.comparisonRows.map((row) => (
                           <View key={row.feature} style={styles.tableRow}>
-                            <Text style={styles.tableCellText}>
+                            <Text style={[styles.tableCellText, compact && styles.tableCellTextCompact]}>
                               {row.feature}
                             </Text>
-                            <Text style={styles.tableCellText}>
+                            <Text style={[styles.tableCellText, compact && styles.tableCellTextCompact]}>
                               {row.organicValue}
                             </Text>
-                            <Text style={styles.tableCellText}>
+                            <Text style={[styles.tableCellText, compact && styles.tableCellTextCompact]}>
                               {row.chemicalValue}
                             </Text>
                           </View>
@@ -359,7 +369,7 @@ export function BlogPage({
                   {activeArticle.closingHeading ? (
                     <View style={styles.detailSection}>
                       <View style={styles.sectionHr} />
-                      <Text style={styles.detailSubheading}>
+                      <Text style={[styles.detailSubheading, compact && styles.detailSubheadingCompact]}>
                         {activeArticle.closingHeading}
                       </Text>
                       <Text style={styles.detailPara}>
@@ -400,11 +410,11 @@ export function BlogPage({
                 <View key={post.id} style={styles.blogCard}>
                   <Image
                     source={resolvePostImage(post)}
-                    style={styles.blogCardImage}
+                    style={[styles.blogCardImage, compact && styles.blogCardImageCompact]}
                     resizeMode="cover"
                   />
 
-                  <View style={styles.blogCardBody}>
+                  <View style={[styles.blogCardBody, compact && styles.blogCardBodyCompact]}>
                     <View style={styles.metaRow}>
                       <View style={styles.metaItem}>
                         <Feather name="clock" size={14} color="#2E8B2D" />
@@ -431,7 +441,9 @@ export function BlogPage({
                       <View style={styles.metaDividerGreen} />
                     </View>
 
-                    <Text style={styles.postTitle}>{post.title}</Text>
+                    <Text style={[styles.postTitle, compact && styles.postTitleCompact]}>
+                      {post.title}
+                    </Text>
                     <Text style={styles.postExcerpt}>{post.excerpt}</Text>
 
                     <Pressable
@@ -447,7 +459,7 @@ export function BlogPage({
           </View>
 
           {/* Right Column: Sidebar */}
-          <View style={styles.sidebarColumn}>
+          <View style={[styles.sidebarColumn, compact && styles.sidebarColumnCompact]}>
             {/* Search Box */}
             <View style={styles.searchBox}>
               <TextInput
@@ -577,7 +589,13 @@ export function BlogPage({
                   <Image
                     key={`gal-${idx}`}
                     source={img}
-                    style={styles.galleryThumb}
+                    style={[
+                      styles.galleryThumb,
+                      compact && {
+                        width: galleryThumbSize,
+                        height: galleryThumbSize,
+                      },
+                    ]}
                     resizeMode="cover"
                   />
                 ))}
@@ -1043,5 +1061,61 @@ const styles = StyleSheet.create({
     height: 103,
     borderRadius: 6,
     backgroundColor: '#E5EAE5',
+  },
+  heroBgCompact: {
+    minHeight: 250,
+  },
+  heroContentCompact: {
+    paddingHorizontal: 20,
+    paddingTop: 16,
+    paddingBottom: 52,
+  },
+  heroTitleCompact: {
+    fontSize: 30,
+  },
+  mainSectionCompact: {
+    paddingTop: 32,
+    paddingBottom: 72,
+  },
+  contentContainerCompact: {
+    flexDirection: 'column',
+    paddingHorizontal: 20,
+    gap: 32,
+  },
+  postsColumnCompact: {
+    flex: undefined,
+    width: '100%',
+    gap: 24,
+  },
+  blogCardImageCompact: {
+    height: 220,
+  },
+  blogCardBodyCompact: {
+    padding: 18,
+  },
+  postTitleCompact: {
+    fontSize: 20,
+    lineHeight: 27,
+  },
+  detailTitleCompact: {
+    fontSize: 22,
+    lineHeight: 29,
+  },
+  detailSubheadingCompact: {
+    fontSize: 19,
+  },
+  detailPhotoCardCompact: {
+    height: 150,
+  },
+  tableCellCompact: {
+    paddingHorizontal: 8,
+    fontSize: 12,
+  },
+  tableCellTextCompact: {
+    paddingHorizontal: 8,
+    fontSize: 12,
+  },
+  sidebarColumnCompact: {
+    width: '100%',
   },
 });

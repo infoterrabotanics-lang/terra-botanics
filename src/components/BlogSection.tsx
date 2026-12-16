@@ -1,5 +1,11 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import {
+  Pressable,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { COLORS, LAYOUT } from '../theme/colors';
 import { CtaFooterBand } from './CtaFooterBand';
@@ -19,18 +25,21 @@ export function BlogSection({
   onReadMorePress,
   onScrollToTop,
 }: BlogSectionProps) {
+  const { width } = useWindowDimensions();
+  const compact = width < 900;
+
   return (
     <View style={styles.sectionWrapper}>
       {/* White Blog & News Content Area */}
-      <View style={styles.blogWhiteArea}>
-        <View style={styles.container}>
-          <View style={styles.leftColumn}>
+      <View style={[styles.blogWhiteArea, compact && styles.blogWhiteAreaCompact]}>
+        <View style={[styles.container, compact && styles.containerCompact]}>
+          <View style={[styles.leftColumn, compact && styles.leftColumnCompact]}>
             <Text style={styles.eyebrow}>
               <Text style={styles.eyebrowGreen}>BLOG &amp; </Text>
               NEWS
             </Text>
 
-            <Text style={styles.heading}>
+            <Text style={[styles.heading, compact && styles.headingCompact]}>
               Fresh Insights,{'\n'}Soil Tips &amp;{'\n'}Farm Updates
             </Text>
 
@@ -46,7 +55,7 @@ export function BlogSection({
             </Pressable>
           </View>
 
-          <View style={styles.rightSpacer} />
+          {!compact ? <View style={styles.rightSpacer} /> : null}
         </View>
       </View>
 
@@ -125,5 +134,21 @@ const styles = StyleSheet.create({
     color: COLORS.white,
     fontSize: 13.5,
     fontWeight: '700',
+  },
+  blogWhiteAreaCompact: {
+    paddingTop: 32,
+    paddingBottom: 64,
+  },
+  containerCompact: {
+    flexDirection: 'column',
+    paddingHorizontal: 20,
+  },
+  leftColumnCompact: {
+    width: '100%',
+    minWidth: 0,
+  },
+  headingCompact: {
+    fontSize: 30,
+    lineHeight: 38,
   },
 });

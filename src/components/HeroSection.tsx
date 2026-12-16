@@ -1,9 +1,12 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  ImageBackground,
+  Animated,
+  Easing,
+  Platform,
   Pressable,
   StyleSheet,
   Text,
+  useWindowDimensions,
   View,
 } from 'react-native';
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
@@ -19,7 +22,13 @@ interface HeroSectionProps {
   onShopNowPress: () => void;
 }
 
-const heroBg = require('../../assets/images/hero-field.jpg');
+const HERO_IMAGES = [
+  require('../../assets/images/hero-field.jpg'),
+  require('../../assets/images/seedlings-soil.jpg'),
+];
+
+const SLIDE_INTERVAL_MS = 4500;
+const USE_NATIVE_DRIVER = Platform.OS !== 'web';
 
 export function HeroSection({
   activeNavId,
@@ -27,15 +36,102 @@ export function HeroSection({
   onContactPress,
   onShopNowPress,
 }: HeroSectionProps) {
+  const { width } = useWindowDimensions();
+  const compact = width < 900;
   const [slideIndex, setSlideIndex] = useState(0);
+  const slideIndexRef = useRef(0);
+  const [bgOpacities] = useState(() =>
+    HERO_IMAGES.map((_, idx) => new Animated.Value(idx === 0 ? 1 : 0))
+  );
+  const [textOpacity] = useState(() => new Animated.Value(1));
+  const [textScale] = useState(() => new Animated.Value(1));
+  const isTransitioningRef = useRef(false);
+
   const currentSlide = HERO_SLIDES[slideIndex];
 
+  const transitionToSlide = useCallback(
+    (nextIndex: number) => {
+      if (isTransitioningRef.current || nextIndex === slideIndexRef.current) {
+        return;
+      }
+      isTransitioningRef.current = true;
+      const prevIndex = slideIndexRef.current;
+
+      // Crossfade background images and fade out current text
+      Animated.parallel([
+        Animated.timing(bgOpacities[prevIndex], {
+          toValue: 0,
+          duration: 750,
+          easing: Easing.inOut(Easing.ease),
+          useNativeDriver: USE_NATIVE_DRIVER,
+        }),
+        Animated.timing(bgOpacities[nextIndex], {
+          toValue: 1,
+          duration: 750,
+          easing: Easing.inOut(Easing.ease),
+          useNativeDriver: USE_NATIVE_DRIVER,
+        }),
+        Animated.timing(textOpacity, {
+          toValue: 0,
+          duration: 220,
+          easing: Easing.out(Easing.ease),
+          useNativeDriver: USE_NATIVE_DRIVER,
+        }),
+      ]).start(() => {
+        slideIndexRef.current = nextIndex;
+        setSlideIndex(nextIndex);
+
+        // Start incoming text slightly larger and settle smoothly to exact size (1.0)
+        textScale.setValue(1.12);
+
+        Animated.parallel([
+          Animated.timing(textOpacity, {
+            toValue: 1,
+            duration: 600,
+            easing: Easing.out(Easing.cubic),
+            useNativeDriver: USE_NATIVE_DRIVER,
+          }),
+          Animated.timing(textScale, {
+            toValue: 1,
+            duration: 650,
+            easing: Easing.out(Easing.cubic),
+            useNativeDriver: USE_NATIVE_DRIVER,
+          }),
+        ]).start(() => {
+          isTransitioningRef.current = false;
+        });
+      });
+    },
+    [bgOpacities, textOpacity, textScale]
+  );
+
+  // Auto-cycle hero slides every 4.5 seconds
+  useEffect(() => {
+    const timer = setInterval(() => {
+      const next =
+        slideIndexRef.current === HERO_SLIDES.length - 1
+          ? 0
+          : slideIndexRef.current + 1;
+      transitionToSlide(next);
+    }, SLIDE_INTERVAL_MS);
+
+    return () => clearInterval(timer);
+  }, [transitionToSlide]);
+
   const handlePrev = () => {
-    setSlideIndex((prev) => (prev === 0 ? HERO_SLIDES.length - 1 : prev - 1));
+    const prev =
+      slideIndexRef.current === 0
+        ? HERO_SLIDES.length - 1
+        : slideIndexRef.current - 1;
+    transitionToSlide(prev);
   };
 
   const handleNext = () => {
-    setSlideIndex((prev) => (prev === HERO_SLIDES.length - 1 ? 0 : prev + 1));
+    const next =
+      slideIndexRef.current === HERO_SLIDES.length - 1
+        ? 0
+        : slideIndexRef.current + 1;
+    transitionToSlide(next);
   };
 
   const renderTickerIcon = (
@@ -79,78 +175,135 @@ export function HeroSection({
 
   return (
     <View style={styles.outerWrapper}>
-      <ImageBackground source={heroBg} style={styles.heroBg} resizeMode="cover">
+      <View style={[styles.heroBg, compact && styles.heroBgCompact]}>
+        {/* Crossfading Hero Background Images */}
+        {HERO_IMAGES.map((imgSource, idx) => (
+          <Animated.Image
+            key={`hero-bg-${idx}`}
+            source={imgSource}
+            style={[
+              styles.heroBgImage,
+              Platform.OS === 'web' ? styles.heroBgWebFilter : undefined,
+              { opacity: bgOpacities[idx] },
+            ]}
+            resizeMode="cover"
+          />
+        ))}
+
         {/* Atmospheric misty dark-green overlay */}
         <View style={styles.overlay} />
 
         {/* Large Brand Watermark on Left */}
-        <View style={styles.watermarkWrapper} pointerEvents="none">
-          <BrandMarkG size={440} opacity={0.42} />
-        </View>
+        {!compact ? (
+          <View style={styles.watermarkWrapper} pointerEvents="none">
+            <BrandMarkG size={440} opacity={0.42} />
+          </View>
+        ) : null}
 
         {/* Top Navbar */}
         <Navbar activeNavId={activeNavId} onSelectNav={onSelectNav} />
 
         {/* Hero Center Content + Left/Right Slider Arrows */}
-        <View style={styles.heroContentRow}>
-          <Pressable
-            style={styles.sliderArrow}
-            onPress={handlePrev}
-            accessibilityLabel="Previous slide"
-          >
-            <Feather name="chevron-left" size={20} color={COLORS.primaryGreen} />
-          </Pressable>
+        <View
+          style={[styles.heroContentRow, compact && styles.heroContentRowCompact]}
+        >
+          {!compact ? (
+            <Pressable
+              style={styles.sliderArrow}
+              onPress={handlePrev}
+              accessibilityLabel="Previous slide"
+            >
+              <Feather
+                name="chevron-left"
+                size={20}
+                color={COLORS.primaryGreen}
+              />
+            </Pressable>
+          ) : null}
 
-          <View style={styles.centerContent}>
+          <Animated.View
+            style={[
+              styles.centerContent,
+              compact && styles.centerContentCompact,
+              {
+                opacity: textOpacity,
+                transform: [{ scale: textScale }],
+              },
+            ]}
+          >
             <View style={styles.badgePill}>
               <Text style={styles.badgeText}>{currentSlide.badge}</Text>
             </View>
 
-            <Text style={styles.heroHeadline}>
+            <Text
+              style={[styles.heroHeadline, compact && styles.heroHeadlineCompact]}
+            >
               {currentSlide.titleLine1}
               {'\n'}
               {currentSlide.titleLine2}
             </Text>
 
+            {currentSlide.subtitle ? (
+              <Text style={styles.heroSubtitle}>{currentSlide.subtitle}</Text>
+            ) : null}
+
             <Pressable style={styles.ctaButton} onPress={onContactPress}>
               <Text style={styles.ctaText}>{currentSlide.ctaLabel}</Text>
               <Feather name="send" size={16} color={COLORS.primaryGreen} />
             </Pressable>
-          </View>
+          </Animated.View>
 
-          <Pressable
-            style={styles.sliderArrow}
-            onPress={handleNext}
-            accessibilityLabel="Next slide"
-          >
-            <Feather name="chevron-right" size={20} color={COLORS.primaryGreen} />
-          </Pressable>
+          {!compact ? (
+            <Pressable
+              style={styles.sliderArrow}
+              onPress={handleNext}
+              accessibilityLabel="Next slide"
+            >
+              <Feather
+                name="chevron-right"
+                size={20}
+                color={COLORS.primaryGreen}
+              />
+            </Pressable>
+          ) : null}
         </View>
 
         {/* Jagged Grass Bottom Edge */}
         <View style={styles.grassEdgeWrapper} pointerEvents="none">
           <GrassEdgeSvg />
         </View>
-      </ImageBackground>
+      </View>
 
       {/* Floating Feature Strip overlapping hero bottom */}
-      <View style={styles.featureStripContainer}>
-        <View style={styles.featureStripCard}>
-          <View style={styles.featureItemsRow}>
+      <View
+        style={[
+          styles.featureStripContainer,
+          compact && styles.featureStripContainerCompact,
+        ]}
+      >
+        <View
+          style={[styles.featureStripCard, compact && styles.featureStripCardCompact]}
+        >
+          <View
+            style={[styles.featureItemsRow, compact && styles.featureItemsRowCompact]}
+          >
             {FEATURE_TICKER_ITEMS.map((item, idx) => (
               <React.Fragment key={item.id}>
                 <View style={styles.featureItem}>
                   {renderTickerIcon(item.icon)}
                   <Text style={styles.featureLabel}>{item.label}</Text>
                 </View>
-                {idx < FEATURE_TICKER_ITEMS.length - 1 && (
+                {!compact && idx < FEATURE_TICKER_ITEMS.length - 1 && (
                   <View style={styles.featureDivider} />
                 )}
               </React.Fragment>
             ))}
           </View>
 
-          <Pressable style={styles.shopNowBtn} onPress={onShopNowPress}>
+          <Pressable
+            style={[styles.shopNowBtn, compact && styles.shopNowBtnCompact]}
+            onPress={onShopNowPress}
+          >
             <Text style={styles.shopNowText}>SHOP NOW</Text>
             <Feather name="log-in" size={15} color={COLORS.white} />
           </Pressable>
@@ -173,13 +326,25 @@ const styles = StyleSheet.create({
     position: 'relative',
     overflow: 'hidden',
   },
+  heroBgImage: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    width: '100%',
+    height: '100%',
+  },
+  heroBgWebFilter: {
+    filter: 'saturate(1.75) contrast(1.18) brightness(0.94) hue-rotate(-6deg)',
+  },
   overlay: {
     position: 'absolute',
     top: 0,
     right: 0,
     bottom: 0,
     left: 0,
-    backgroundColor: 'rgba(28, 44, 34, 0.45)',
+    backgroundColor: 'rgba(16, 78, 24, 0.42)',
   },
   watermarkWrapper: {
     position: 'absolute',
@@ -196,6 +361,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingTop: 56,
     paddingBottom: 110,
+    minHeight: 410,
   },
   sliderArrow: {
     width: 44,
@@ -235,10 +401,21 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     lineHeight: 64,
     letterSpacing: -0.5,
-    marginBottom: 30,
+    marginBottom: 18,
     textShadowColor: 'rgba(0,0,0,0.28)',
     textShadowOffset: { width: 0, height: 2 },
     textShadowRadius: 8,
+  },
+  heroSubtitle: {
+    color: 'rgba(255, 255, 255, 0.94)',
+    fontSize: 15,
+    lineHeight: 23,
+    textAlign: 'center',
+    maxWidth: 640,
+    marginBottom: 26,
+    textShadowColor: 'rgba(0,0,0,0.35)',
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 6,
   },
   ctaButton: {
     flexDirection: 'row',
@@ -328,5 +505,42 @@ const styles = StyleSheet.create({
     fontSize: 12.5,
     fontWeight: '800',
     letterSpacing: 0.5,
+  },
+  heroBgCompact: {
+    minHeight: 480,
+  },
+  heroContentRowCompact: {
+    paddingHorizontal: 20,
+    paddingTop: 24,
+    paddingBottom: 56,
+    minHeight: 0,
+  },
+  centerContentCompact: {
+    paddingHorizontal: 0,
+  },
+  heroHeadlineCompact: {
+    fontSize: 34,
+    lineHeight: 42,
+    marginBottom: 14,
+  },
+  featureStripContainerCompact: {
+    marginTop: -26,
+    paddingHorizontal: 18,
+  },
+  featureStripCardCompact: {
+    flexDirection: 'column',
+    alignItems: 'stretch',
+    paddingHorizontal: 18,
+    paddingVertical: 18,
+    gap: 18,
+  },
+  featureItemsRowCompact: {
+    flex: undefined,
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+    gap: 12,
+  },
+  shopNowBtnCompact: {
+    alignSelf: 'center',
   },
 });

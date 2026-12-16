@@ -1,3 +1,5 @@
+import { ImageSourcePropType } from 'react-native';
+
 export type ShopCategory =
   | 'Bio-Fertilizers'
   | 'Liquid Bio-Fertilizers'
@@ -9,6 +11,7 @@ export interface ShopProduct {
   id: string;
   name: string;
   subtitle: string;
+  image: ImageSourcePropType;
   category: ShopCategory;
   price: number;
   popularity: number;
@@ -18,6 +21,7 @@ export interface ShopProduct {
   discountPercent?: number;
   featuredActions?: boolean;
   description: string;
+  reviewCount?: number;
 }
 
 export const SHOP_CATEGORIES: ShopCategory[] = [
@@ -44,6 +48,7 @@ export const SHOP_PRODUCTS: ShopProduct[] = [
     id: 'azospirillum',
     name: 'Azospirillum (Bio Fertilizers)-IS:14806',
     subtitle: 'Azospirillum',
+    image: require('../../assets/images/AZOTOBACTOR.png'),
     category: 'Bio-Fertilizers',
     price: 520,
     popularity: 88,
@@ -57,6 +62,7 @@ export const SHOP_PRODUCTS: ShopProduct[] = [
     id: 'azotobacter',
     name: 'Azotobacter (Bio Fertilizers)-IS:9138',
     subtitle: 'Azotobacter',
+    image: require('../../assets/images/AZOTOBACTOR.png'),
     category: 'Bio-Fertilizers',
     price: 540,
     popularity: 85,
@@ -70,6 +76,7 @@ export const SHOP_PRODUCTS: ShopProduct[] = [
     id: 'bio-enriched-organic-manure',
     name: 'Bio-Enriched Organic Manure',
     subtitle: 'Bio-Enriched Manure',
+    image: require('../../assets/images/ORGANIC_MANURE.png'),
     category: 'Organic Manures (Bags)',
     price: 480,
     popularity: 82,
@@ -83,6 +90,7 @@ export const SHOP_PRODUCTS: ShopProduct[] = [
     id: 'castorseed-cake',
     name: 'Castorseed Cake IS 3029 (V2)',
     subtitle: 'Castorseed Cake',
+    image: require('../../assets/images/CASTORSEED_CAKE.png'),
     category: 'Organic Fertilizer',
     price: 620,
     popularity: 79,
@@ -96,6 +104,7 @@ export const SHOP_PRODUCTS: ShopProduct[] = [
     id: 'city-compost-v2',
     name: 'City Compost (V2)',
     subtitle: 'City Compost',
+    image: require('../../assets/images/CITY_COMPOST.png'),
     category: 'Organic Manures (Bags)',
     price: 390,
     popularity: 90,
@@ -109,6 +118,7 @@ export const SHOP_PRODUCTS: ShopProduct[] = [
     id: 'liquid-consortia-v2',
     name: 'Liquid Consortia (V2)',
     subtitle: 'Liquid Consortia',
+    image: require('../../assets/images/LIQUID_CONSORTIA.png'),
     category: 'Liquid Bio-Fertilizers',
     price: 780,
     popularity: 92,
@@ -122,6 +132,7 @@ export const SHOP_PRODUCTS: ShopProduct[] = [
     id: 'lfom',
     name: 'Liquid Fermented Organic Manure (LFOM)',
     subtitle: 'LFOM Manure',
+    image: require('../../assets/images/LIQUI_FERMENTED_ORGANIC_MANURE.png'),
     category: 'Liquid Bio-Fertilizers',
     price: 850,
     popularity: 84,
@@ -135,6 +146,7 @@ export const SHOP_PRODUCTS: ShopProduct[] = [
     id: 'neem-cake-shop',
     name: 'Neem Cake (Neemkhali)',
     subtitle: 'Neem Cake',
+    image: require('../../assets/images/NEEM_CAKE.png'),
     category: 'Organic Manures (Bags)',
     price: 650,
     popularity: 98,
@@ -150,6 +162,7 @@ export const SHOP_PRODUCTS: ShopProduct[] = [
     id: 'organic-manure-v2',
     name: 'Organic Manure (V2)',
     subtitle: 'Organic Manure',
+    image: require('../../assets/images/ORGANIC_MANURE_V2.png'),
     category: 'Organic Manures (Bags)',
     price: 450,
     popularity: 91,
@@ -163,6 +176,7 @@ export const SHOP_PRODUCTS: ShopProduct[] = [
     id: 'prom-v2-shop',
     name: 'Phosphate Rich Organic Manure (PROM) (V2)',
     subtitle: 'PROM Manure',
+    image: require('../../assets/images/PROM.png'),
     category: 'Organic Fertilizer',
     price: 680,
     popularity: 95,
@@ -176,6 +190,7 @@ export const SHOP_PRODUCTS: ShopProduct[] = [
     id: 'psb-shop',
     name: 'Phosphate Solubilizing Bacteria (PSB)',
     subtitle: 'PSB Bio-Fertilizer',
+    image: require('../../assets/images/PHOSPHATE_SOLUBILIZING_BACTERIA.png'),
     category: 'Bio-Fertilizers',
     price: 720,
     popularity: 87,
@@ -189,6 +204,7 @@ export const SHOP_PRODUCTS: ShopProduct[] = [
     id: 'kmb-shop',
     name: 'Potassium Mobilizing Bio-Fertilizer (KMB)',
     subtitle: 'KMB Bio-Fertilizer',
+    image: require('../../assets/images/POTASSIUM_MOBILIZING_BIOFERTILIZER.png'),
     category: 'Liquid Bio-Fertilizers',
     price: 760,
     popularity: 86,
@@ -202,6 +218,7 @@ export const SHOP_PRODUCTS: ShopProduct[] = [
     id: 'rhizobium',
     name: 'Rhizobium Inoculants (Bio Fertilizer)-IS:8268',
     subtitle: 'Rhizobium',
+    image: require('../../assets/images/RHIZOBIUM_COCULANTS.png'),
     category: 'Bio-Fertilizers',
     price: 560,
     popularity: 77,
@@ -215,6 +232,7 @@ export const SHOP_PRODUCTS: ShopProduct[] = [
     id: 'vermicompost-v2-shop',
     name: 'Vermicompost (V2)',
     subtitle: 'Vermicompost',
+    image: require('../../assets/images/VERMICOMPOST_V2.png'),
     category: 'Organic Manures (Bags)',
     price: 420,
     popularity: 96,
@@ -228,6 +246,7 @@ export const SHOP_PRODUCTS: ShopProduct[] = [
     id: 'zsb',
     name: 'Zinc Solubilizing Biofertilizers (ZSB)',
     subtitle: 'ZSB Bio-Fertilizer',
+    image: require('../../assets/images/ZINC_SOLUBILIZIG_BIO_FERTILIZER.png'),
     category: 'Bio-Fertilizers',
     price: 790,
     popularity: 81,
@@ -238,3 +257,21 @@ export const SHOP_PRODUCTS: ShopProduct[] = [
       'Solubilizes fixed soil zinc to prevent zinc deficiency and boost crop enzyme activity.',
   },
 ];
+
+const SHOP_ID_ALIASES: Record<string, string> = {
+  'neem-cake': 'neem-cake-shop',
+  'prom-v2': 'prom-v2-shop',
+  'vermicompost-v2': 'vermicompost-v2-shop',
+  'city-compost': 'city-compost-v2',
+};
+
+export function resolveShopProductId(id: string): string | null {
+  const resolved = SHOP_ID_ALIASES[id] ?? id;
+  return SHOP_PRODUCTS.some((product) => product.id === resolved)
+    ? resolved
+    : null;
+}
+
+export function getShopProduct(id: string): ShopProduct | null {
+  return SHOP_PRODUCTS.find((product) => product.id === id) ?? null;
+}

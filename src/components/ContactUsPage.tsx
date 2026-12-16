@@ -7,6 +7,7 @@ import {
   StyleSheet,
   Text,
   TextInput,
+  useWindowDimensions,
   View,
 } from 'react-native';
 import { Feather, FontAwesome5 } from '@expo/vector-icons';
@@ -24,6 +25,7 @@ interface ContactUsPageProps {
   activeNavId: string;
   onSelectNav: (id: string) => void;
   onScrollToTop: () => void;
+  onCallSectionLayout?: (y: number) => void;
 }
 
 const heroBg = require('../../assets/images/seedlings-soil.jpg');
@@ -43,7 +45,10 @@ export function ContactUsPage({
   activeNavId,
   onSelectNav,
   onScrollToTop,
+  onCallSectionLayout,
 }: ContactUsPageProps) {
+  const { width } = useWindowDimensions();
+  const compact = width < 900;
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
@@ -74,7 +79,7 @@ export function ContactUsPage({
   return (
     <View style={styles.pageRoot}>
       {/* Hero Banner */}
-      <View style={styles.heroBg}>
+      <View style={[styles.heroBg, compact && styles.heroBgCompact]}>
         <Image
           source={heroBg}
           style={[
@@ -87,8 +92,10 @@ export function ContactUsPage({
 
         <Navbar activeNavId={activeNavId} onSelectNav={onSelectNav} />
 
-        <View style={styles.heroContent}>
-          <Text style={styles.heroTitle}>Contact</Text>
+        <View style={[styles.heroContent, compact && styles.heroContentCompact]}>
+          <Text style={[styles.heroTitle, compact && styles.heroTitleCompact]}>
+            Contact
+          </Text>
           <View style={styles.breadcrumbRow}>
             <Pressable onPress={() => onSelectNav('home')}>
               <Text style={styles.breadcrumbLink}>Home</Text>
@@ -104,16 +111,16 @@ export function ContactUsPage({
       </View>
 
       {/* Top Contact Intro */}
-      <View style={styles.introSection}>
-        <View style={styles.introContainer}>
-          <View style={styles.introLeft}>
+      <View style={[styles.introSection, compact && styles.introSectionCompact]}>
+        <View style={[styles.introContainer, compact && styles.introContainerCompact]}>
+          <View style={[styles.introLeft, compact && styles.introLeftCompact]}>
             <Text style={styles.eyebrow}>CONTACT US</Text>
-            <Text style={styles.introHeading}>
+            <Text style={[styles.introHeading, compact && styles.introHeadingCompact]}>
               Contact us anytime{'\n'}to get help!
             </Text>
           </View>
 
-          <View style={styles.introRight}>
+          <View style={[styles.introRight, compact && styles.introRightCompact]}>
             <Text style={styles.introPara}>
               Searching for reliable organic manure in Rajasthan?{' '}
               <Text style={styles.boldText}>Terrabotanics</Text> supplies
@@ -130,18 +137,23 @@ export function ContactUsPage({
       </View>
 
       {/* Handshake + Two Contact Numbers Highlight */}
-      <View style={styles.highlightSection}>
-        <View style={styles.highlightRow}>
+      <View
+        style={[styles.highlightSection, compact && styles.highlightSectionCompact]}
+        onLayout={(event) =>
+          onCallSectionLayout?.(event.nativeEvent.layout.y)
+        }
+      >
+        <View style={[styles.highlightRow, compact && styles.highlightRowCompact]}>
           <View style={styles.handshakeCircle}>
             <FontAwesome5 name="handshake" size={50} color="#C68642" />
           </View>
 
           <View style={styles.phoneBlock}>
             <Pressable onPress={() => handleCallNow('9887788098')}>
-              <Text style={styles.bigPhoneNumber}>9887788098</Text>
+              <Text style={[styles.bigPhoneNumber, compact && styles.bigPhoneNumberCompact]}>9887788098</Text>
             </Pressable>
             <Pressable onPress={() => handleCallNow('8890199818')}>
-              <Text style={styles.bigPhoneNumber}>8890199818</Text>
+              <Text style={[styles.bigPhoneNumber, compact && styles.bigPhoneNumberCompact]}>8890199818</Text>
             </Pressable>
             <Text style={styles.hoursText}>
               Mon – Sat: 8 am – 5 pm, Sunday: CLOSED
@@ -160,18 +172,22 @@ export function ContactUsPage({
       </View>
 
       {/* Address & Get in Touch Form */}
-      <View style={styles.formSection}>
-        <View style={styles.leftSketch} pointerEvents="none">
-          <BotanicalBranchSketch />
-        </View>
-        <View style={styles.rightSketch} pointerEvents="none">
-          <BotanicalBranchSketch flip />
-        </View>
+      <View style={[styles.formSection, compact && styles.formSectionCompact]}>
+        {!compact ? (
+          <>
+            <View style={styles.leftSketch} pointerEvents="none">
+              <BotanicalBranchSketch />
+            </View>
+            <View style={styles.rightSketch} pointerEvents="none">
+              <BotanicalBranchSketch flip />
+            </View>
+          </>
+        ) : null}
 
-        <View style={styles.formContainer}>
+        <View style={[styles.formContainer, compact && styles.formContainerCompact]}>
           {/* Left: Address */}
-          <View style={styles.addressCol}>
-            <Text style={styles.colTitle}>Address</Text>
+          <View style={[styles.addressCol, compact && styles.addressColCompact]}>
+            <Text style={[styles.colTitle, compact && styles.colTitleCompact]}>Address</Text>
 
             <View style={styles.infoRow}>
               <Feather name="map-pin" size={16} color={COLORS.primaryGreen} />
@@ -204,11 +220,11 @@ export function ContactUsPage({
           </View>
 
           {/* Right: Get in touch form */}
-          <View style={styles.getInTouchCol}>
-            <Text style={styles.colTitle}>Get in touch</Text>
+          <View style={[styles.getInTouchCol, compact && styles.getInTouchColCompact]}>
+            <Text style={[styles.colTitle, compact && styles.colTitleCompact]}>Get in touch</Text>
 
-            <View style={styles.inputsGrid}>
-              <View style={styles.leftInputs}>
+            <View style={[styles.inputsGrid, compact && styles.inputsGridCompact]}>
+              <View style={[styles.leftInputs, compact && styles.leftInputsCompact]}>
                 <TextInput
                   style={styles.grayInput}
                   placeholder="Your Name"
@@ -243,7 +259,7 @@ export function ContactUsPage({
                 />
               </View>
 
-              <View style={styles.rightMessageCol}>
+              <View style={[styles.rightMessageCol, compact && styles.rightMessageColCompact]}>
                 <TextInput
                   style={styles.grayTextarea}
                   placeholder="Message"
@@ -273,8 +289,8 @@ export function ContactUsPage({
         </View>
 
         {/* Embedded Real Map Card */}
-        <View style={styles.mapWrapper}>
-          <View style={styles.mapCard}>
+        <View style={[styles.mapWrapper, compact && styles.mapWrapperCompact]}>
+          <View style={[styles.mapCard, compact && styles.mapCardCompact]}>
             {Platform.OS === 'web' ? (
               React.createElement('iframe', {
                 src: MAP_EMBED_URL,
@@ -310,7 +326,7 @@ export function ContactUsPage({
         </View>
 
         {/* 5-Item Green Partner Badges Strip */}
-        <View style={styles.partnersRow}>
+        <View style={[styles.partnersRow, compact && styles.partnersRowCompact]}>
           {PARTNER_BADGES.map((kind) => (
             <EcoPartnerLogo key={kind} kind={kind} />
           ))}
@@ -721,5 +737,95 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     color: '#1E293B',
     letterSpacing: 0.8,
+  },
+  heroBgCompact: {
+    minHeight: 250,
+  },
+  heroContentCompact: {
+    paddingHorizontal: 20,
+    paddingTop: 16,
+    paddingBottom: 52,
+  },
+  heroTitleCompact: {
+    fontSize: 30,
+  },
+  introSectionCompact: {
+    paddingTop: 32,
+    paddingBottom: 28,
+  },
+  introContainerCompact: {
+    flexDirection: 'column',
+    paddingHorizontal: 20,
+    gap: 16,
+  },
+  introLeftCompact: {
+    flex: undefined,
+    width: '100%',
+  },
+  introHeadingCompact: {
+    fontSize: 28,
+    lineHeight: 36,
+  },
+  introRightCompact: {
+    flex: undefined,
+    width: '100%',
+    paddingTop: 0,
+  },
+  highlightSectionCompact: {
+    paddingHorizontal: 20,
+    paddingTop: 8,
+    paddingBottom: 32,
+  },
+  highlightRowCompact: {
+    flexDirection: 'column',
+    gap: 24,
+    marginBottom: 32,
+    alignItems: 'center',
+  },
+  bigPhoneNumberCompact: {
+    fontSize: 24,
+  },
+  formSectionCompact: {
+    paddingBottom: 72,
+  },
+  formContainerCompact: {
+    flexDirection: 'column',
+    paddingHorizontal: 20,
+    gap: 28,
+  },
+  addressColCompact: {
+    width: '100%',
+    minWidth: 0,
+  },
+  colTitleCompact: {
+    fontSize: 26,
+  },
+  getInTouchColCompact: {
+    flex: undefined,
+    width: '100%',
+  },
+  inputsGridCompact: {
+    flexDirection: 'column',
+    gap: 16,
+  },
+  leftInputsCompact: {
+    flex: undefined,
+    width: '100%',
+  },
+  rightMessageColCompact: {
+    flex: undefined,
+    width: '100%',
+  },
+  mapWrapperCompact: {
+    paddingHorizontal: 20,
+    marginTop: 32,
+  },
+  mapCardCompact: {
+    height: 240,
+  },
+  partnersRowCompact: {
+    paddingHorizontal: 20,
+    marginTop: 36,
+    gap: 16,
   },
 });

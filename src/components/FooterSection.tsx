@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { FontAwesome5 } from '@expo/vector-icons';
 import { COLORS, LAYOUT } from '../theme/colors';
 
@@ -24,12 +24,15 @@ const SOLUTIONS_LINKS = [
 ];
 
 export function FooterSection({ onSelectNav }: FooterSectionProps) {
+  const { width } = useWindowDimensions();
+  const compact = width < 900;
+
   return (
     <View style={styles.footerOuter}>
       {/* 4-Column Footer Grid */}
-      <View style={styles.columnsContainer}>
+      <View style={[styles.columnsContainer, compact && styles.columnsContainerCompact]}>
         {/* Column 1: About us */}
-        <View style={styles.colWide}>
+        <View style={[styles.colWide, compact && styles.colCompact]}>
           <Text style={styles.colHeading}>About us</Text>
           <Text style={styles.aboutText}>
             Delivering pure organic manure, soil conditioners, and natural crop
@@ -50,7 +53,7 @@ export function FooterSection({ onSelectNav }: FooterSectionProps) {
         </View>
 
         {/* Column 2: Quick Link */}
-        <View style={styles.colNarrow}>
+        <View style={[styles.colNarrow, compact && styles.colCompact]}>
           <Text style={styles.colHeading}>Quick Link</Text>
           <View style={styles.linksList}>
             {QUICK_LINKS.map((link) => (
@@ -66,7 +69,7 @@ export function FooterSection({ onSelectNav }: FooterSectionProps) {
         </View>
 
         {/* Column 3: Contact Info */}
-        <View style={styles.colWide}>
+        <View style={[styles.colWide, compact && styles.colCompact]}>
           <Text style={styles.colHeading}>Contact Info</Text>
           <View style={styles.contactList}>
             <Text style={styles.addressGreen}>
@@ -86,7 +89,7 @@ export function FooterSection({ onSelectNav }: FooterSectionProps) {
         </View>
 
         {/* Column 4: Solutions */}
-        <View style={styles.colNarrow}>
+        <View style={[styles.colNarrow, compact && styles.colCompact]}>
           <Text style={styles.colHeading}>Solutions</Text>
           <View style={styles.linksList}>
             {SOLUTIONS_LINKS.map((label) => (
@@ -144,6 +147,19 @@ const styles = StyleSheet.create({
     color: COLORS.white,
     textDecorationLine: 'underline',
     marginBottom: 20,
+  },
+  columnsContainerCompact: {
+    flexDirection: 'column',
+    flexWrap: 'nowrap',
+    paddingHorizontal: 20,
+    paddingTop: 40,
+    paddingBottom: 44,
+    gap: 32,
+  },
+  colCompact: {
+    flex: undefined,
+    width: '100%',
+    minWidth: 0,
   },
   aboutText: {
     fontSize: 13.5,

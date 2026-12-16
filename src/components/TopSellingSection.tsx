@@ -1,23 +1,38 @@
 import React, { useState } from 'react';
 import {
+  Image,
   ImageBackground,
   Pressable,
   StyleSheet,
   Text,
+  useWindowDimensions,
   View,
 } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { ProductItem, TOP_SELLING_PRODUCTS } from '../data/landingData';
+import { resolveShopProductId } from '../data/shopData';
 import { COLORS, LAYOUT } from '../theme/colors';
-import { BrandMarkG, ProductBagGraphic } from './BrandSvg';
+import { BrandMarkG } from './BrandSvg';
 
 interface TopSellingSectionProps {
   onScrollToTop: () => void;
+  onOpenProduct: (productId: string) => void;
 }
 
 const fieldBg = require('../../assets/images/hero-field.jpg');
 
-export function TopSellingSection({ onScrollToTop }: TopSellingSectionProps) {
+export function TopSellingSection({
+  onScrollToTop,
+  onOpenProduct,
+}: TopSellingSectionProps) {
+  const { width } = useWindowDimensions();
+  const compact = width < 900;
+  const openProduct = (id: string) => {
+    const shopId = resolveShopProductId(id);
+    if (shopId) {
+      onOpenProduct(shopId);
+    }
+  };
   const [selectedProductId, setSelectedProductId] = useState<string>('neem-cake');
   const [startIndex, setStartIndex] = useState(0);
 
@@ -52,18 +67,22 @@ export function TopSellingSection({ onScrollToTop }: TopSellingSectionProps) {
         <View style={styles.bgOverlay} />
 
         {/* Subtle Brand Watermark behind cards */}
-        <View style={styles.watermarkLeft} pointerEvents="none">
-          <BrandMarkG size={340} opacity={0.35} />
-        </View>
+        {!compact ? (
+          <View style={styles.watermarkLeft} pointerEvents="none">
+            <BrandMarkG size={340} opacity={0.35} />
+          </View>
+        ) : null}
 
-        <View style={styles.container}>
+        <View style={[styles.container, compact && styles.containerCompact]}>
           {/* Section Header */}
           <View style={styles.headerRow}>
-            <Text style={styles.sectionTitle}>Top Selling Products</Text>
+            <Text style={[styles.sectionTitle, compact && styles.sectionTitleCompact]}>
+              Top Selling Products
+            </Text>
             <View style={styles.headerLine} />
             <View style={styles.arrowGroup}>
               <Pressable
-                style={styles.navCircleBtn}
+                style={[styles.navCircleBtn, compact && styles.navCircleBtnCompact]}
                 onPress={handlePrev}
                 accessibilityLabel="Previous products"
               >
@@ -74,7 +93,7 @@ export function TopSellingSection({ onScrollToTop }: TopSellingSectionProps) {
                 />
               </Pressable>
               <Pressable
-                style={styles.navCircleBtn}
+                style={[styles.navCircleBtn, compact && styles.navCircleBtnCompact]}
                 onPress={handleNext}
                 accessibilityLabel="Next products"
               >
@@ -88,15 +107,21 @@ export function TopSellingSection({ onScrollToTop }: TopSellingSectionProps) {
           </View>
 
           {/* 4-Column Desktop Product Grid */}
-          <View style={styles.productsGrid}>
+          <View style={[styles.productsGrid, compact && styles.productsGridCompact]}>
             {orderedProducts.map((product) => {
               const showActions =
                 product.id === selectedProductId || product.featuredActions;
               return (
-                <View key={product.id} style={styles.productColumn}>
+                <View
+                  key={product.id}
+                  style={[styles.productColumn, compact && styles.productColumnCompact]}
+                >
                   <Pressable
-                    style={styles.productCard}
-                    onPress={() => setSelectedProductId(product.id)}
+                    style={[styles.productCard, compact && styles.productCardCompact]}
+                    onPress={() => {
+                      setSelectedProductId(product.id);
+                      openProduct(product.id);
+                    }}
                   >
                     {/* Discount Ribbon */}
                     {product.discountPercent ? (
@@ -107,33 +132,45 @@ export function TopSellingSection({ onScrollToTop }: TopSellingSectionProps) {
                       </View>
                     ) : null}
 
-                    {/* Bag Image Area */}
+                    {/* Product Image Area */}
                     <View style={styles.bagStage}>
-                      <ProductBagGraphic
-                        bagColor={product.bagColor}
-                        accentColor={product.accentColor}
-                        subtitle={product.subtitle}
+                      <Image
+                        source={product.image}
+                        style={styles.productImage}
+                        resizeMode="contain"
                       />
                     </View>
                   </Pressable>
 
                   {/* White Product Title Footer */}
-                  <View style={styles.titleFooter}>
+                  <Pressable
+                    style={[styles.titleFooter, compact && styles.titleFooterCompact]}
+                    onPress={() => openProduct(product.id)}
+                  >
                     <Text style={styles.productName}>{product.name}</Text>
-                  </View>
+                  </Pressable>
 
                   {/* Action Pills (Compare / Quick view / Add to wishlist) */}
                   {showActions ? (
                     <View style={styles.actionsWrap}>
                       <View style={styles.actionsRow}>
-                        <Pressable style={styles.actionPill}>
+                        <Pressable
+                          style={styles.actionPill}
+                          onPress={() => openProduct(product.id)}
+                        >
                           <Text style={styles.actionPillText}>Compare</Text>
                         </Pressable>
-                        <Pressable style={styles.actionPill}>
+                        <Pressable
+                          style={styles.actionPill}
+                          onPress={() => openProduct(product.id)}
+                        >
                           <Text style={styles.actionPillText}>Quick view</Text>
                         </Pressable>
                       </View>
-                      <Pressable style={styles.actionPill}>
+                      <Pressable
+                        style={styles.actionPill}
+                        onPress={() => openProduct(product.id)}
+                      >
                         <Text style={styles.actionPillText}>
                           Add to wishlist
                         </Text>
@@ -272,9 +309,15 @@ const styles = StyleSheet.create({
     fontWeight: '800',
   },
   bagStage: {
+    width: '100%',
+    height: '100%',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 12,
+    padding: 14,
+  },
+  productImage: {
+    width: '100%',
+    height: '100%',
   },
   titleFooter: {
     backgroundColor: COLORS.white,
@@ -341,5 +384,31 @@ const styles = StyleSheet.create({
     shadowRadius: 8,
     elevation: 5,
     zIndex: 10,
+  },
+  containerCompact: {
+    paddingHorizontal: 20,
+  },
+  sectionTitleCompact: {
+    fontSize: 22,
+  },
+  navCircleBtnCompact: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+  },
+  productsGridCompact: {
+    gap: 12,
+  },
+  productColumnCompact: {
+    width: '47%',
+    minWidth: 0,
+  },
+  productCardCompact: {
+    height: 190,
+  },
+  titleFooterCompact: {
+    paddingHorizontal: 10,
+    paddingVertical: 12,
+    minHeight: 56,
   },
 });

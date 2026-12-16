@@ -1,12 +1,12 @@
 import React, { useMemo, useState } from 'react';
 import {
   Image,
-  Modal,
   Platform,
   Pressable,
   StyleSheet,
   Text,
   TextInput,
+  useWindowDimensions,
   View,
 } from 'react-native';
 import { Feather } from '@expo/vector-icons';
@@ -19,7 +19,7 @@ import {
   SortOptionId,
 } from '../data/shopData';
 import { COLORS, LAYOUT } from '../theme/colors';
-import { GrassEdgeSvg, ProductBagGraphic } from './BrandSvg';
+import { GrassEdgeSvg } from './BrandSvg';
 import { CtaFooterBand } from './CtaFooterBand';
 import { Navbar } from './Navbar';
 
@@ -27,6 +27,8 @@ interface ShopPageProps {
   activeNavId: string;
   onSelectNav: (id: string) => void;
   onScrollToTop: () => void;
+  onOpenProduct: (product: ShopProduct) => void;
+  initialCategory?: ShopCategory | null;
 }
 
 const heroBg = require('../../assets/images/seedlings-soil.jpg');
@@ -36,10 +38,14 @@ export function ShopPage({
   activeNavId,
   onSelectNav,
   onScrollToTop,
+  onOpenProduct,
+  initialCategory = null,
 }: ShopPageProps) {
+  const { width } = useWindowDimensions();
+  const compact = width < 900;
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<ShopCategory | null>(
-    null
+    initialCategory
   );
   const [sortBy, setSortBy] = useState<SortOptionId>('default');
   const [sortOpen, setSortOpen] = useState(false);
@@ -47,9 +53,6 @@ export function ShopPage({
   const [appliedMaxPrice, setAppliedMaxPrice] = useState<number>(2000);
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
-  const [quickViewProduct, setQuickViewProduct] = useState<ShopProduct | null>(
-    null
-  );
 
   const filteredAndSorted = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -121,7 +124,7 @@ export function ShopPage({
   return (
     <View style={styles.pageRoot}>
       {/* Hero Banner */}
-      <View style={styles.heroBg}>
+      <View style={[styles.heroBg, compact && styles.heroBgCompact]}>
         <Image
           source={heroBg}
           style={[
@@ -134,8 +137,10 @@ export function ShopPage({
 
         <Navbar activeNavId={activeNavId} onSelectNav={onSelectNav} />
 
-        <View style={styles.heroContent}>
-          <Text style={styles.heroTitle}>Shop</Text>
+        <View style={[styles.heroContent, compact && styles.heroContentCompact]}>
+          <Text style={[styles.heroTitle, compact && styles.heroTitleCompact]}>
+            Shop
+          </Text>
           <View style={styles.breadcrumbRow}>
             <Pressable onPress={() => onSelectNav('home')}>
               <Text style={styles.breadcrumbLink}>Home</Text>
@@ -151,19 +156,19 @@ export function ShopPage({
       </View>
 
       {/* Main Shop Area */}
-      <View style={styles.mainSection}>
-        <View style={styles.contentContainer}>
+      <View style={[styles.mainSection, compact && styles.mainSectionCompact]}>
+        <View style={[styles.contentContainer, compact && styles.contentContainerCompact]}>
           {/* Left Column: Toolbar + 4-Col Grid + Pagination */}
-          <View style={styles.productsColumn}>
+          <View style={[styles.productsColumn, compact && styles.productsColumnCompact]}>
             {/* Toolbar */}
-            <View style={styles.toolbar}>
+            <View style={[styles.toolbar, compact && styles.toolbarCompact]}>
               <Text style={styles.resultsText}>
                 Showing {startNum}–{endNum} of {filteredAndSorted.length} results
               </Text>
 
-              <View style={styles.sortWrapper}>
+              <View style={[styles.sortWrapper, compact && styles.sortWrapperCompact]}>
                 <Pressable
-                  style={styles.sortBtn}
+                  style={[styles.sortBtn, compact && styles.sortBtnCompact]}
                   onPress={() => setSortOpen((prev) => !prev)}
                 >
                   <Text style={styles.sortBtnText}>{activeSortLabel}</Text>
@@ -208,22 +213,23 @@ export function ShopPage({
             </View>
 
             {/* 4-Column Product Grid */}
-            <View style={styles.grid}>
+            <View style={[styles.grid, compact && styles.gridCompact]}>
               {pageProducts.map((product) => {
                 const isHovered = hoveredId === product.id;
                 return (
                   <View
                     key={product.id}
-                    style={styles.productItem}
+                    style={[styles.productItem, compact && styles.productItemCompact]}
                     onPointerEnter={() => setHoveredId(product.id)}
                     onPointerLeave={() => setHoveredId(null)}
                   >
                     <Pressable
                       style={[
                         styles.productCard,
+                        compact && styles.productCardCompact,
                         isHovered && styles.productCardHovered,
                       ]}
-                      onPress={() => setQuickViewProduct(product)}
+                      onPress={() => onOpenProduct(product)}
                     >
                       {product.discountPercent ? (
                         <View style={styles.discountRibbon}>
@@ -233,10 +239,10 @@ export function ShopPage({
                         </View>
                       ) : null}
 
-                      <ProductBagGraphic
-                        bagColor={product.bagColor}
-                        accentColor={product.accentColor}
-                        subtitle={product.subtitle}
+                      <Image
+                        source={product.image}
+                        style={styles.productImage}
+                        resizeMode="contain"
                       />
 
                       {isHovered ? (
@@ -244,7 +250,7 @@ export function ShopPage({
                           <View style={styles.hoverActionsCol}>
                             <Pressable
                               style={styles.hoverCircleBtn}
-                              onPress={() => setQuickViewProduct(product)}
+                              onPress={() => onOpenProduct(product)}
                             >
                               <Feather
                                 name="map-pin"
@@ -254,7 +260,7 @@ export function ShopPage({
                             </Pressable>
                             <Pressable
                               style={styles.hoverCircleBtn}
-                              onPress={() => setQuickViewProduct(product)}
+                              onPress={() => onOpenProduct(product)}
                             >
                               <Feather
                                 name="shuffle"
@@ -264,7 +270,7 @@ export function ShopPage({
                             </Pressable>
                             <Pressable
                               style={styles.hoverCircleBtn}
-                              onPress={() => setQuickViewProduct(product)}
+                              onPress={() => onOpenProduct(product)}
                             >
                               <Feather
                                 name="heart"
@@ -274,7 +280,7 @@ export function ShopPage({
                             </Pressable>
                             <Pressable
                               style={styles.hoverCircleBtn}
-                              onPress={() => setQuickViewProduct(product)}
+                              onPress={() => onOpenProduct(product)}
                             >
                               <Feather
                                 name="eye"
@@ -287,25 +293,29 @@ export function ShopPage({
                       ) : null}
                     </Pressable>
 
-                    <Text style={styles.productName}>{product.name}</Text>
+                    <Pressable onPress={() => onOpenProduct(product)}>
+                      <Text style={[styles.productName, compact && styles.productNameCompact]}>
+                        {product.name}
+                      </Text>
+                    </Pressable>
 
                     {product.featuredActions || isHovered ? (
                       <View style={styles.pillActions}>
                         <Pressable
                           style={styles.greenPill}
-                          onPress={() => setQuickViewProduct(product)}
+                          onPress={() => onOpenProduct(product)}
                         >
                           <Text style={styles.greenPillText}>Compare</Text>
                         </Pressable>
                         <Pressable
                           style={styles.greenPill}
-                          onPress={() => setQuickViewProduct(product)}
+                          onPress={() => onOpenProduct(product)}
                         >
                           <Text style={styles.greenPillText}>Quick view</Text>
                         </Pressable>
                         <Pressable
                           style={styles.greenPill}
-                          onPress={() => setQuickViewProduct(product)}
+                          onPress={() => onOpenProduct(product)}
                         >
                           <Text style={styles.greenPillText}>
                             Add to wishlist
@@ -368,7 +378,7 @@ export function ShopPage({
           </View>
 
           {/* Right Sidebar */}
-          <View style={styles.sidebarColumn}>
+          <View style={[styles.sidebarColumn, compact && styles.sidebarColumnCompact]}>
             {/* Search Box */}
             <View style={styles.searchBox}>
               <TextInput
@@ -464,16 +474,14 @@ export function ShopPage({
                   <Pressable
                     key={item.id}
                     style={styles.miniRow}
-                    onPress={() => setQuickViewProduct(item)}
+                    onPress={() => onOpenProduct(item)}
                   >
                     <View style={styles.miniThumbWrap}>
-                      <View style={styles.miniBagScale}>
-                        <ProductBagGraphic
-                          bagColor={item.bagColor}
-                          accentColor={item.accentColor}
-                          subtitle={item.subtitle}
-                        />
-                      </View>
+                      <Image
+                        source={item.image}
+                        style={styles.miniThumbImage}
+                        resizeMode="contain"
+                      />
                     </View>
                     <Text style={styles.miniTitle}>{item.name}</Text>
                   </Pressable>
@@ -483,58 +491,6 @@ export function ShopPage({
           </View>
         </View>
       </View>
-
-      {/* Quick View Modal */}
-      <Modal
-        visible={quickViewProduct !== null}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setQuickViewProduct(null)}
-      >
-        <View style={styles.modalBackdrop}>
-          <View style={styles.modalCard}>
-            <Pressable
-              style={styles.modalClose}
-              onPress={() => setQuickViewProduct(null)}
-            >
-              <Feather name="x" size={20} color={COLORS.textPrimary} />
-            </Pressable>
-
-            {quickViewProduct ? (
-              <View style={styles.modalBody}>
-                <ProductBagGraphic
-                  bagColor={quickViewProduct.bagColor}
-                  accentColor={quickViewProduct.accentColor}
-                  subtitle={quickViewProduct.subtitle}
-                />
-                <View style={styles.modalInfo}>
-                  <Text style={styles.modalCat}>
-                    {quickViewProduct.category}
-                  </Text>
-                  <Text style={styles.modalTitle}>{quickViewProduct.name}</Text>
-                  <Text style={styles.modalPrice}>
-                    ₹{quickViewProduct.price}
-                  </Text>
-                  <Text style={styles.modalDesc}>
-                    {quickViewProduct.description}
-                  </Text>
-                  <Pressable
-                    style={styles.filterBtn}
-                    onPress={() => {
-                      setQuickViewProduct(null);
-                      onSelectNav('contact');
-                    }}
-                  >
-                    <Text style={styles.filterBtnText}>
-                      Enquire / Bulk Order
-                    </Text>
-                  </Pressable>
-                </View>
-              </View>
-            ) : null}
-          </View>
-        </View>
-      </Modal>
 
       {/* Bottom Green CTA Banner + 4-Column Foliage Footer */}
       <CtaFooterBand
@@ -711,12 +667,17 @@ const styles = StyleSheet.create({
     height: 236,
     backgroundColor: '#FAFAFA',
     borderRadius: 10,
+    padding: 12,
     alignItems: 'center',
     justifyContent: 'center',
     position: 'relative',
     overflow: 'hidden',
     borderWidth: 1,
     borderColor: '#F0F2F0',
+  },
+  productImage: {
+    width: '100%',
+    height: '100%',
   },
   productCardHovered: {
     borderTopLeftRadius: 28,
@@ -924,12 +885,14 @@ const styles = StyleSheet.create({
     height: 52,
     borderRadius: 4,
     backgroundColor: '#FAFAFA',
+    padding: 4,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
   },
-  miniBagScale: {
-    transform: [{ scale: 0.24 }],
+  miniThumbImage: {
+    width: '100%',
+    height: '100%',
   },
   miniTitle: {
     flex: 1,
@@ -938,57 +901,58 @@ const styles = StyleSheet.create({
     color: '#0A2512',
     lineHeight: 18,
   },
-  modalBackdrop: {
-    flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.55)',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 24,
+  heroBgCompact: {
+    minHeight: 250,
   },
-  modalCard: {
+  heroContentCompact: {
+    paddingHorizontal: 20,
+    paddingTop: 16,
+    paddingBottom: 52,
+  },
+  heroTitleCompact: {
+    fontSize: 30,
+  },
+  mainSectionCompact: {
+    paddingTop: 32,
+    paddingBottom: 72,
+  },
+  contentContainerCompact: {
+    flexDirection: 'column',
+    paddingHorizontal: 20,
+    gap: 32,
+  },
+  productsColumnCompact: {
+    flex: undefined,
     width: '100%',
-    maxWidth: 640,
-    backgroundColor: COLORS.white,
-    borderRadius: 14,
-    padding: 32,
-    position: 'relative',
   },
-  modalClose: {
-    position: 'absolute',
-    top: 16,
-    right: 16,
-    padding: 6,
-    zIndex: 5,
+  toolbarCompact: {
+    flexDirection: 'column',
+    alignItems: 'stretch',
+    gap: 14,
+    marginBottom: 20,
   },
-  modalBody: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 28,
+  sortWrapperCompact: {
+    alignSelf: 'stretch',
   },
-  modalInfo: {
-    flex: 1,
-    gap: 10,
+  sortBtnCompact: {
+    width: '100%',
+    justifyContent: 'space-between',
   },
-  modalCat: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: COLORS.primaryGreen,
-    letterSpacing: 0.8,
+  gridCompact: {
+    gap: 20,
   },
-  modalTitle: {
-    fontSize: 22,
-    fontWeight: '800',
-    color: '#0A2512',
+  productItemCompact: {
+    width: '100%',
+    minWidth: 0,
   },
-  modalPrice: {
-    fontSize: 20,
-    fontWeight: '800',
-    color: '#1E7E22',
+  productCardCompact: {
+    height: 260,
   },
-  modalDesc: {
-    fontSize: 14,
-    lineHeight: 22,
-    color: COLORS.textSecondary,
-    marginBottom: 8,
+  productNameCompact: {
+    fontSize: 16,
+    marginTop: 10,
+  },
+  sidebarColumnCompact: {
+    width: '100%',
   },
 });

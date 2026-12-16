@@ -2,10 +2,14 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   Image,
   ImageBackground,
+  Linking,
+  Modal,
+  Platform,
   Pressable,
   StyleSheet,
   Text,
   TextInput,
+  useWindowDimensions,
   View,
 } from 'react-native';
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
@@ -13,7 +17,9 @@ import { COLORS, LAYOUT } from '../theme/colors';
 import {
   BotanicalBranchSketch,
   BrandMarkG,
+  FarmerAvatarSvg,
   GrassEdgeSvg,
+  LeafPatternBackground,
 } from './BrandSvg';
 import { FooterSection } from './FooterSection';
 import { Navbar } from './Navbar';
@@ -29,6 +35,10 @@ interface AboutUsPageProps {
 const heroBg = require('../../assets/images/hero-field.jpg');
 const sproutImg = require('../../assets/images/about-sprout.png');
 const facilityThumb = require('../../assets/images/project-farmhouse.jpg');
+
+const YOUTUBE_EMBED_URL =
+  'https://www.youtube.com/embed/NSkeAuMnTNI?si=aKBw2V7HtE-ChE_T';
+const YOUTUBE_WATCH_URL = 'https://www.youtube.com/watch?v=NSkeAuMnTNI';
 
 const WHAT_WE_OFFER = [
   'Pure Vermicompost – Living Organic Soil Booster',
@@ -85,6 +95,65 @@ const STAT_COUNTERS: StatCounterItem[] = [
   },
 ];
 
+interface TestimonialItem {
+  id: string;
+  quote: string;
+  name: string;
+  location: string;
+  role: string;
+}
+
+const TESTIMONIALS: TestimonialItem[] = [
+  {
+    id: 't2',
+    quote:
+      '“Bundi ke Dhabhai Krishi Farm se liya gaya PROM aur Neem Cake use karne ke baad gehu aur sarso ki fasal me jadon ka vikas aur mitti ki nami dono behtar hui hai.”',
+    name: 'Rameshwar Gurjar',
+    location: 'Bundi, Rajasthan',
+    role: 'Wheat & Mustard Farmer',
+  },
+  {
+    id: 't3',
+    quote:
+      '“Our nursery shifted to Terrabotanics Bio-Enriched Compost last season. Seed germination is faster, foliage stays deep green, and customers notice healthier root balls.”',
+    name: 'Devendra Rathore',
+    location: 'Kota, Rajasthan',
+    role: 'Commercial Nursery Owner',
+  },
+  {
+    id: 't4',
+    quote:
+      '“Jaipur ke bagiche me organic manure use karte hain. Phoolon ka size aur rang pehle se kaafi behtar hua hai. Mitti bhi ab sakht nahi hoti.”',
+    name: 'Suresh Choudhary',
+    location: 'Jaipur, Rajasthan',
+    role: 'Floriculture Grower',
+  },
+  {
+    id: 't5',
+    quote:
+      '“Sri Ganganagar me kinnow ke baag me LFOM aur Neem Cake diya. Phal ka size bada hua aur patton par keede kam lage. Agli season bhi yahi order karunga.”',
+    name: 'Balwant Singh Brar',
+    location: 'Sri Ganganagar, Rajasthan',
+    role: 'Kinnow Orchard Owner',
+  },
+  {
+    id: 't6',
+    quote:
+      '“Jodhpur ki retili mitti me bajra aur jeera me kaafi farak dikha. Terrabotanics ka compost aur bio-fertilizer dono mitti ki takat badhate hain.”',
+    name: 'Kailash Vishnoi',
+    location: 'Jodhpur, Rajasthan',
+    role: 'Bajra & Cumin Farmer',
+  },
+  {
+    id: 't7',
+    quote:
+      '“Alwar me sarson aur chana ki kheti karte hain. Neem Cake lagane ke baad fasal swasth rahi aur pagdandi wale keede nahi lage. Paisa vasool product hai.”',
+    name: 'Mahesh Chand Yadav',
+    location: 'Alwar, Rajasthan',
+    role: 'Mustard & Gram Farmer',
+  },
+];
+
 export function AboutUsPage({
   activeNavId,
   onSelectNav,
@@ -92,7 +161,9 @@ export function AboutUsPage({
   scrollY,
   viewportHeight,
 }: AboutUsPageProps) {
-  const [videoPlaying, setVideoPlaying] = useState(false);
+  const { width } = useWindowDimensions();
+  const compact = width < 900;
+  const [videoModalOpen, setVideoModalOpen] = useState(false);
   const [counts, setCounts] = useState<number[]>(() =>
     STAT_COUNTERS.map(() => 0)
   );
@@ -102,6 +173,7 @@ export function AboutUsPage({
   const [quoteEmail, setQuoteEmail] = useState('');
   const [quoteMessage, setQuoteMessage] = useState('');
   const [quoteSent, setQuoteSent] = useState(false);
+  const [testimonialIndex, setTestimonialIndex] = useState(0);
 
   // Trigger count-up animation only when the stats section scrolls into view
   useEffect(() => {
@@ -144,18 +216,46 @@ export function AboutUsPage({
     setQuoteMessage('');
   };
 
+  const handlePrevTestimonial = () => {
+    setTestimonialIndex((prev) =>
+      prev === 0 ? TESTIMONIALS.length - 1 : prev - 1
+    );
+  };
+
+  const handleNextTestimonial = () => {
+    setTestimonialIndex((prev) =>
+      prev === TESTIMONIALS.length - 1 ? 0 : prev + 1
+    );
+  };
+
+  const handleOpenVideo = () => {
+    if (Platform.OS === 'web') {
+      setVideoModalOpen(true);
+      return;
+    }
+    Linking.openURL(YOUTUBE_WATCH_URL);
+  };
+
+  const activeTestimonial = TESTIMONIALS[testimonialIndex];
+
   return (
     <View style={styles.pageRoot}>
       {/* Hero Banner */}
-      <ImageBackground source={heroBg} style={styles.heroBg} resizeMode="cover">
+      <ImageBackground
+        source={heroBg}
+        style={[styles.heroBg, compact && styles.heroBgCompact]}
+        resizeMode="cover"
+      >
         <View style={styles.heroOverlay} />
-        <View style={styles.watermarkWrapper} pointerEvents="none">
-          <BrandMarkG size={340} opacity={0.32} />
-        </View>
+        {!compact ? (
+          <View style={styles.watermarkWrapper} pointerEvents="none">
+            <BrandMarkG size={340} opacity={0.32} />
+          </View>
+        ) : null}
 
         <Navbar activeNavId={activeNavId} onSelectNav={onSelectNav} />
 
-        <View style={styles.heroContent}>
+        <View style={[styles.heroContent, compact && styles.heroContentCompact]}>
           <View style={styles.breadcrumbRow}>
             <Pressable onPress={() => onSelectNav('home')}>
               <Text style={styles.breadcrumbLink}>Home</Text>
@@ -168,7 +268,9 @@ export function AboutUsPage({
             <Text style={styles.breadcrumbCurrent}>About Us</Text>
           </View>
 
-          <Text style={styles.heroTitle}>About Terrabotanics</Text>
+          <Text style={[styles.heroTitle, compact && styles.heroTitleCompact]}>
+            About Terrabotanics
+          </Text>
         </View>
 
         <View style={styles.grassEdgeWrapper} pointerEvents="none">
@@ -177,8 +279,8 @@ export function AboutUsPage({
       </ImageBackground>
 
       {/* Top 2-Column Story + Video Card */}
-      <View style={styles.introSection}>
-        <View style={styles.introContainer}>
+      <View style={[styles.introSection, compact && styles.introSectionCompact]}>
+        <View style={[styles.introContainer, compact && styles.introContainerCompact]}>
           <View style={styles.introTextCol}>
             <Text style={styles.bodyText}>
               <Text style={styles.boldText}>Terrabotanics</Text> is an organic
@@ -200,10 +302,10 @@ export function AboutUsPage({
             </Text>
           </View>
 
-          <View style={styles.videoCol}>
+          <View style={[styles.videoCol, compact && styles.videoColCompact]}>
             <Pressable
-              style={styles.videoCard}
-              onPress={() => setVideoPlaying((prev) => !prev)}
+              style={[styles.videoCard, compact && styles.videoCardCompact]}
+              onPress={handleOpenVideo}
               accessibilityLabel="Play facility overview video"
             >
               <Image
@@ -213,11 +315,7 @@ export function AboutUsPage({
               />
               <View style={styles.videoOverlay} />
               <View style={styles.playCircle}>
-                <Feather
-                  name={videoPlaying ? 'pause' : 'play'}
-                  size={22}
-                  color={COLORS.white}
-                />
+                <Feather name="play" size={22} color={COLORS.white} />
               </View>
             </Pressable>
           </View>
@@ -225,40 +323,46 @@ export function AboutUsPage({
       </View>
 
       {/* Our Commitment to Sustainable Agriculture + Mission & Vision */}
-      <View style={styles.commitmentSection}>
+      <View style={[styles.commitmentSection, compact && styles.commitmentSectionCompact]}>
         {/* Subtle Botanical Sketches on Left & Right */}
-        <View style={styles.leftSketch} pointerEvents="none">
-          <BotanicalBranchSketch />
-        </View>
-        <View style={styles.rightSketch} pointerEvents="none">
-          <BotanicalBranchSketch flip />
-        </View>
+        {!compact ? (
+          <View style={styles.leftSketch} pointerEvents="none">
+            <BotanicalBranchSketch />
+          </View>
+        ) : null}
+        {!compact ? (
+          <View style={styles.rightSketch} pointerEvents="none">
+            <BotanicalBranchSketch flip />
+          </View>
+        ) : null}
 
-        <View style={styles.commitmentContainer}>
+        <View style={[styles.commitmentContainer, compact && styles.commitmentContainerCompact]}>
           {/* Centered Heading flanked by Sprout Graphics */}
-          <View style={styles.headingWrap}>
+          <View style={[styles.headingWrap, compact && styles.headingWrapCompact]}>
             <View style={styles.headingLineRow}>
               <Image
                 source={sproutImg}
-                style={styles.inlineSproutLeft}
+                style={[styles.inlineSproutLeft, compact && styles.inlineSproutCompact]}
                 resizeMode="contain"
               />
-              <Text style={styles.commitmentTitle}>
+              <Text style={[styles.commitmentTitle, compact && styles.commitmentTitleCompact]}>
                 Our Commitment to Sustainable
               </Text>
             </View>
             <View style={styles.headingLineRow}>
-              <Text style={styles.commitmentTitle}>Agriculture</Text>
+              <Text style={[styles.commitmentTitle, compact && styles.commitmentTitleCompact]}>
+                Agriculture
+              </Text>
               <Image
                 source={sproutImg}
-                style={styles.inlineSproutRight}
+                style={[styles.inlineSproutRight, compact && styles.inlineSproutCompact]}
                 resizeMode="contain"
               />
             </View>
           </View>
 
           {/* Mission & Vision 2-Column Grid */}
-          <View style={styles.missionVisionRow}>
+          <View style={[styles.missionVisionRow, compact && styles.missionVisionRowCompact]}>
             <View style={styles.mvCol}>
               <MaterialCommunityIcons
                 name="sprout-outline"
@@ -292,33 +396,35 @@ export function AboutUsPage({
       </View>
 
       {/* Premium Organic Solutions Backed by Research */}
-      <View style={styles.researchSection}>
-        <View style={styles.researchContainer}>
-          <View style={styles.headingWrap}>
+      <View style={[styles.researchSection, compact && styles.researchSectionCompact]}>
+        <View style={[styles.researchContainer, compact && styles.researchContainerCompact]}>
+          <View style={[styles.headingWrap, compact && styles.headingWrapCompact]}>
             <View style={styles.headingLineRow}>
               <Image
                 source={sproutImg}
-                style={styles.inlineSproutLeft}
+                style={[styles.inlineSproutLeft, compact && styles.inlineSproutCompact]}
                 resizeMode="contain"
               />
-              <Text style={styles.commitmentTitle}>
+              <Text style={[styles.commitmentTitle, compact && styles.commitmentTitleCompact]}>
                 Premium Organic Solutions Backed by
               </Text>
             </View>
             <View style={styles.headingLineRow}>
-              <Text style={styles.commitmentTitle}>Research</Text>
+              <Text style={[styles.commitmentTitle, compact && styles.commitmentTitleCompact]}>
+                Research
+              </Text>
               <Image
                 source={sproutImg}
-                style={styles.inlineSproutRight}
+                style={[styles.inlineSproutRight, compact && styles.inlineSproutCompact]}
                 resizeMode="contain"
               />
             </View>
           </View>
 
-          <View style={styles.researchGrid}>
+          <View style={[styles.researchGrid, compact && styles.researchGridCompact]}>
             {/* Left: What We Offer */}
-            <View style={styles.researchItem}>
-              <View style={styles.researchCircle}>
+            <View style={[styles.researchItem, compact && styles.researchItemCompact]}>
+              <View style={[styles.researchCircle, compact && styles.researchCircleCompact]}>
                 <MaterialCommunityIcons
                   name="book-open-outline"
                   size={64}
@@ -344,8 +450,8 @@ export function AboutUsPage({
             </View>
 
             {/* Right: Quality & Research */}
-            <View style={styles.researchItem}>
-              <View style={styles.researchCircle}>
+            <View style={[styles.researchItem, compact && styles.researchItemCompact]}>
+              <View style={[styles.researchCircle, compact && styles.researchCircleCompact]}>
                 <MaterialCommunityIcons
                   name="tree"
                   size={68}
@@ -375,16 +481,17 @@ export function AboutUsPage({
 
       {/* 4-Column Animated Counter Stats */}
       <View
-        style={styles.statsSection}
+        style={[styles.statsSection, compact && styles.statsSectionCompact]}
         onLayout={(e) => setStatsSectionY(e.nativeEvent.layout.y)}
       >
-        <View style={styles.statsContainer}>
+        <View style={[styles.statsContainer, compact && styles.statsContainerCompact]}>
           {STAT_COUNTERS.map((stat, index) => (
             <React.Fragment key={stat.id}>
-              <View style={styles.statCol}>
+              <View style={[styles.statCol, compact && styles.statColCompact]}>
                 <View
                   style={[
                     styles.statIconCircle,
+                    compact && styles.statIconCircleCompact,
                     stat.highlighted && styles.statIconCircleActive,
                   ]}
                 >
@@ -395,41 +502,46 @@ export function AboutUsPage({
                   />
                 </View>
 
-                <Text style={styles.statNumber}>
+                <Text style={[styles.statNumber, compact && styles.statNumberCompact]}>
                   {counts[index]}
                   {stat.suffix}
                 </Text>
 
                 <Text style={styles.statLabel}>{stat.label}</Text>
               </View>
-              {index < STAT_COUNTERS.length - 1 && (
-                <View style={styles.statDivider} />
-              )}
+              {index < STAT_COUNTERS.length - 1 ? (
+                <View style={[styles.statDivider, compact && styles.statDividerCompact]} />
+              ) : null}
             </React.Fragment>
           ))}
         </View>
       </View>
 
       {/* Quick Estimate / Get a Free Quote Split Section */}
-      <View style={styles.quoteSection}>
+      <View style={[styles.quoteSection, compact && styles.quoteSectionCompact]}>
         {/* Left Green Farmhouse Photo */}
-        <ImageBackground
-          source={facilityThumb}
-          style={styles.quoteLeftBg}
-          resizeMode="cover"
-        >
+        <View style={[styles.quoteLeftBg, compact && styles.quoteLeftBgCompact]}>
+          <Image
+            source={facilityThumb}
+            style={styles.quoteBgImage}
+            resizeMode="cover"
+          />
           <View style={styles.quoteGreenOverlay} />
-          <View style={styles.quoteLeftContent}>
+          <View style={[styles.quoteLeftContent, compact && styles.quoteLeftContentCompact]}>
             <Text style={styles.quoteEyebrow}>QUICK ESTIMATE</Text>
-            <Text style={styles.quoteHeading}>
+            <Text style={[styles.quoteHeading, compact && styles.quoteHeadingCompact]}>
               Get a Free{'\n'}Quote Today
             </Text>
           </View>
-        </ImageBackground>
+        </View>
 
-        {/* Right Form Area */}
-        <View style={styles.quoteRightArea}>
-          <View style={styles.quoteFormGrid}>
+        {/* Right Form Area with Subtle Leaf Pattern Background */}
+        <View style={[styles.quoteRightArea, compact && styles.quoteRightAreaCompact]}>
+          <View style={styles.quoteLeafBg} pointerEvents="none">
+            <LeafPatternBackground />
+          </View>
+
+          <View style={[styles.quoteFormGrid, compact && styles.quoteFormGridCompact]}>
             <View style={styles.quoteInputsCol}>
               <TextInput
                 style={styles.pillInput}
@@ -479,6 +591,62 @@ export function AboutUsPage({
         </View>
       </View>
 
+      {/* Client Testimonials Section with Botanical Leaf Background */}
+      <View style={[styles.testimonialSection, compact && styles.testimonialSectionCompact]}>
+        {!compact ? (
+          <View style={styles.testimonialLeftSketch} pointerEvents="none">
+            <BotanicalBranchSketch />
+          </View>
+        ) : null}
+        {!compact ? (
+          <View style={styles.testimonialRightSketch} pointerEvents="none">
+            <BotanicalBranchSketch flip />
+          </View>
+        ) : null}
+
+        <View style={[styles.testimonialContainer, compact && styles.testimonialContainerCompact]}>
+          <Text style={styles.testimonialEyebrow}>CARE FEATURES</Text>
+          <Text style={[styles.testimonialHeading, compact && styles.testimonialHeadingCompact]}>
+            What Client say?
+          </Text>
+
+          <View style={[styles.testimonialCarouselRow, compact && styles.testimonialCarouselRowCompact]}>
+            <Pressable
+              style={[styles.testimonialArrowBtn, compact && styles.testimonialArrowBtnCompact]}
+              onPress={handlePrevTestimonial}
+              accessibilityLabel="Previous testimonial"
+            >
+              <Feather name="chevron-left" size={20} color="#4B5563" />
+            </Pressable>
+
+            <View style={[styles.testimonialCard, compact && styles.testimonialCardCompact]}>
+              <View style={styles.testimonialAvatarWrap}>
+                <FarmerAvatarSvg size={64} />
+              </View>
+
+              <Text style={[styles.testimonialQuote, compact && styles.testimonialQuoteCompact]}>
+                {activeTestimonial.quote}
+              </Text>
+
+              <Text style={styles.testimonialAuthor}>
+                {activeTestimonial.name} – {activeTestimonial.location}
+              </Text>
+              <Text style={styles.testimonialRole}>
+                {activeTestimonial.role}
+              </Text>
+            </View>
+
+            <Pressable
+              style={[styles.testimonialArrowBtn, compact && styles.testimonialArrowBtnCompact]}
+              onPress={handleNextTestimonial}
+              accessibilityLabel="Next testimonial"
+            >
+              <Feather name="chevron-right" size={20} color="#4B5563" />
+            </Pressable>
+          </View>
+        </View>
+      </View>
+
       {/* Bottom Foliage Footer */}
       <View style={styles.footerStrip}>
         <View style={styles.bgClipLayer} pointerEvents="none">
@@ -487,7 +655,7 @@ export function AboutUsPage({
         </View>
 
         <Pressable
-          style={styles.scrollTopBtn}
+          style={[styles.scrollTopBtn, compact && styles.scrollTopBtnCompact]}
           onPress={onScrollToTop}
           accessibilityLabel="Scroll to top"
         >
@@ -496,6 +664,52 @@ export function AboutUsPage({
 
         <FooterSection onSelectNav={onSelectNav} />
       </View>
+
+      {/* YouTube Video Lightbox Modal */}
+      <Modal
+        visible={videoModalOpen}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setVideoModalOpen(false)}
+      >
+        <Pressable
+          style={styles.videoModalBackdrop}
+          onPress={() => setVideoModalOpen(false)}
+        >
+          <Pressable
+            style={styles.videoModalBox}
+            onPress={(e) => e.stopPropagation()}
+          >
+            <Pressable
+              style={styles.videoModalCloseBtn}
+              onPress={() => setVideoModalOpen(false)}
+              accessibilityLabel="Close video"
+            >
+              <Feather name="x" size={18} color="#111827" />
+            </Pressable>
+
+            {Platform.OS === 'web'
+              ? React.createElement('iframe', {
+                  width: '560',
+                  height: '315',
+                  src: `${YOUTUBE_EMBED_URL}&autoplay=1`,
+                  title: 'YouTube video player',
+                  frameBorder: '0',
+                  allow:
+                    'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share',
+                  referrerPolicy: 'strict-origin-when-cross-origin',
+                  allowFullScreen: true,
+                  style: {
+                    width: '100%',
+                    height: '100%',
+                    border: 0,
+                    display: 'block',
+                  },
+                })
+              : null}
+          </Pressable>
+        </Pressable>
+      </Modal>
     </View>
   );
 }
@@ -504,6 +718,7 @@ const styles = StyleSheet.create({
   pageRoot: {
     width: '100%',
     backgroundColor: COLORS.white,
+    overflow: 'hidden',
   },
   heroBg: {
     width: '100%',
@@ -842,12 +1057,23 @@ const styles = StyleSheet.create({
     width: '100%',
     flexDirection: 'row',
     minHeight: 330,
+    overflow: 'hidden',
   },
   quoteLeftBg: {
     width: '40%',
     minWidth: 320,
     justifyContent: 'flex-end',
     position: 'relative',
+    overflow: 'hidden',
+  },
+  quoteBgImage: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    width: '100%',
+    height: '100%',
   },
   quoteGreenOverlay: {
     position: 'absolute',
@@ -882,6 +1108,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: 52,
     paddingVertical: 48,
     justifyContent: 'center',
+    position: 'relative',
+    overflow: 'hidden',
+  },
+  quoteLeafBg: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
   },
   quoteFormGrid: {
     flexDirection: 'row',
@@ -939,9 +1174,117 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '700',
   },
+  testimonialSection: {
+    width: '100%',
+    backgroundColor: COLORS.white,
+    paddingTop: 84,
+    paddingBottom: 92,
+    position: 'relative',
+    overflow: 'hidden',
+  },
+  testimonialLeftSketch: {
+    position: 'absolute',
+    left: 44,
+    top: 36,
+    opacity: 0.75,
+  },
+  testimonialRightSketch: {
+    position: 'absolute',
+    right: 44,
+    top: 36,
+    opacity: 0.75,
+  },
+  testimonialContainer: {
+    width: '100%',
+    maxWidth: 1080,
+    alignSelf: 'center',
+    paddingHorizontal: LAYOUT.sectionPaddingHorizontal,
+    alignItems: 'center',
+    zIndex: 2,
+  },
+  testimonialEyebrow: {
+    fontSize: 12.5,
+    fontWeight: '700',
+    color: '#2E8B2D',
+    letterSpacing: 1.2,
+    marginBottom: 8,
+  },
+  testimonialHeading: {
+    fontSize: 40,
+    fontWeight: '800',
+    color: '#0A2512',
+    textAlign: 'center',
+    letterSpacing: -0.5,
+    marginBottom: 56,
+  },
+  testimonialCarouselRow: {
+    width: '100%',
+    maxWidth: 920,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 16,
+  },
+  testimonialArrowBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(255,255,255,0.85)',
+  },
+  testimonialCard: {
+    flex: 1,
+    backgroundColor: COLORS.white,
+    borderRadius: 12,
+    paddingTop: 46,
+    paddingBottom: 38,
+    paddingHorizontal: 48,
+    alignItems: 'center',
+    position: 'relative',
+    shadowColor: '#0F2E1A',
+    shadowOffset: { width: 0, height: 12 },
+    shadowOpacity: 0.08,
+    shadowRadius: 28,
+    elevation: 6,
+    borderWidth: 1,
+    borderColor: '#F1F4F1',
+  },
+  testimonialAvatarWrap: {
+    position: 'absolute',
+    top: -32,
+    alignSelf: 'center',
+    borderRadius: 16,
+    shadowColor: '#0F2E1A',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    elevation: 4,
+  },
+  testimonialQuote: {
+    fontSize: 15,
+    lineHeight: 26,
+    fontStyle: 'italic',
+    color: '#374151',
+    textAlign: 'center',
+    marginBottom: 24,
+  },
+  testimonialAuthor: {
+    fontSize: 16,
+    fontWeight: '800',
+    color: '#0A2512',
+    textAlign: 'center',
+    marginBottom: 4,
+  },
+  testimonialRole: {
+    fontSize: 13,
+    color: '#6B7280',
+    textAlign: 'center',
+  },
   footerStrip: {
     width: '100%',
     position: 'relative',
+    overflow: 'hidden',
   },
   bgClipLayer: {
     position: 'absolute',
@@ -979,5 +1322,191 @@ const styles = StyleSheet.create({
     shadowRadius: 8,
     elevation: 5,
     zIndex: 10,
+  },
+  videoModalBackdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.78)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 24,
+  },
+  videoModalBox: {
+    width: '100%',
+    maxWidth: 920,
+    aspectRatio: 16 / 9,
+    backgroundColor: '#000000',
+    position: 'relative',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 18 },
+    shadowOpacity: 0.45,
+    shadowRadius: 32,
+    elevation: 12,
+  },
+  videoModalCloseBtn: {
+    position: 'absolute',
+    top: -32,
+    right: 0,
+    width: 30,
+    height: 30,
+    backgroundColor: COLORS.white,
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: 10,
+  },
+  heroBgCompact: {
+    minHeight: 250,
+  },
+  heroContentCompact: {
+    paddingHorizontal: 20,
+    paddingTop: 16,
+    paddingBottom: 46,
+  },
+  heroTitleCompact: {
+    fontSize: 30,
+  },
+  introSectionCompact: {
+    paddingTop: 36,
+    paddingBottom: 32,
+  },
+  introContainerCompact: {
+    flexDirection: 'column',
+    gap: 28,
+    paddingHorizontal: 20,
+  },
+  videoColCompact: {
+    flex: undefined,
+    width: '100%',
+  },
+  videoCardCompact: {
+    height: 220,
+    borderBottomRightRadius: 40,
+  },
+  commitmentSectionCompact: {
+    paddingTop: 28,
+    paddingBottom: 56,
+  },
+  commitmentContainerCompact: {
+    paddingHorizontal: 20,
+  },
+  headingWrapCompact: {
+    marginBottom: 32,
+  },
+  inlineSproutCompact: {
+    width: 24,
+    height: 24,
+  },
+  commitmentTitleCompact: {
+    fontSize: 24,
+    lineHeight: 32,
+  },
+  missionVisionRowCompact: {
+    flexDirection: 'column',
+    gap: 32,
+  },
+  researchSectionCompact: {
+    paddingBottom: 56,
+  },
+  researchContainerCompact: {
+    paddingHorizontal: 20,
+  },
+  researchGridCompact: {
+    flexDirection: 'column',
+    gap: 32,
+  },
+  researchItemCompact: {
+    flex: undefined,
+    width: '100%',
+    flexDirection: 'column',
+    alignItems: 'center',
+    gap: 18,
+  },
+  researchCircleCompact: {
+    width: 110,
+    height: 110,
+    borderRadius: 55,
+  },
+  statsSectionCompact: {
+    paddingBottom: 56,
+  },
+  statsContainerCompact: {
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+    paddingHorizontal: 20,
+    rowGap: 28,
+  },
+  statColCompact: {
+    flex: undefined,
+    width: '48%',
+    minWidth: 0,
+    paddingHorizontal: 6,
+  },
+  statIconCircleCompact: {
+    width: 54,
+    height: 54,
+    borderRadius: 27,
+    marginBottom: 12,
+  },
+  statNumberCompact: {
+    fontSize: 34,
+  },
+  statDividerCompact: {
+    display: 'none',
+  },
+  quoteSectionCompact: {
+    flexDirection: 'column',
+    minHeight: 0,
+  },
+  quoteLeftBgCompact: {
+    width: '100%',
+    minWidth: 0,
+    minHeight: 220,
+  },
+  quoteLeftContentCompact: {
+    paddingHorizontal: 24,
+    paddingVertical: 32,
+  },
+  quoteHeadingCompact: {
+    fontSize: 28,
+    lineHeight: 36,
+  },
+  quoteRightAreaCompact: {
+    paddingHorizontal: 20,
+    paddingVertical: 36,
+  },
+  quoteFormGridCompact: {
+    flexDirection: 'column',
+    gap: 16,
+  },
+  testimonialSectionCompact: {
+    paddingTop: 48,
+    paddingBottom: 56,
+  },
+  testimonialContainerCompact: {
+    paddingHorizontal: 20,
+  },
+  testimonialHeadingCompact: {
+    fontSize: 28,
+    marginBottom: 40,
+  },
+  testimonialCarouselRowCompact: {
+    gap: 6,
+  },
+  testimonialArrowBtnCompact: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+  },
+  testimonialCardCompact: {
+    paddingHorizontal: 20,
+    paddingTop: 40,
+    paddingBottom: 30,
+  },
+  testimonialQuoteCompact: {
+    fontSize: 14,
+    lineHeight: 24,
+  },
+  scrollTopBtnCompact: {
+    right: 16,
+    bottom: 20,
   },
 });

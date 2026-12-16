@@ -7,6 +7,7 @@ import {
   ScrollView,
   StyleSheet,
   Text,
+  useWindowDimensions,
   View,
 } from 'react-native';
 import { Feather } from '@expo/vector-icons';
@@ -30,10 +31,15 @@ const PROJECT_IMAGES: Record<ProjectItem['imageKey'], ImageSourcePropType> = {
 
 const CARD_WIDTH = 340;
 const CARD_GAP = 22;
-const STEP_SIZE = CARD_WIDTH + CARD_GAP;
 const AUTO_SLIDE_INTERVAL_MS = 3000;
 
 export function ProjectsCarouselSection() {
+  const { width } = useWindowDimensions();
+  const compact = width < 900;
+  const cardWidth = compact
+    ? Math.max(220, Math.min(300, width - 120))
+    : CARD_WIDTH;
+  const stepSize = cardWidth + CARD_GAP;
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const [activeFilter, setActiveFilter] = useState<ProjectCategory>('ALL');
   const [activeIndex, setActiveIndex] = useState(0);
@@ -54,7 +60,7 @@ export function ProjectsCarouselSection() {
           filteredProjects.length;
     setActiveIndex(safeIndex);
     scrollRef.current?.scrollTo({
-      x: safeIndex * STEP_SIZE,
+      x: safeIndex * stepSize,
       animated: true,
     });
   };
@@ -75,7 +81,7 @@ export function ProjectsCarouselSection() {
       setActiveIndex((prev) => {
         const next = (prev + 1) % filteredProjects.length;
         scrollRef.current?.scrollTo({
-          x: next * STEP_SIZE,
+          x: next * stepSize,
           animated: true,
         });
         return next;
@@ -83,22 +89,26 @@ export function ProjectsCarouselSection() {
     }, AUTO_SLIDE_INTERVAL_MS);
 
     return () => clearInterval(timer);
-  }, [isPaused, filteredProjects.length]);
+  }, [isPaused, filteredProjects.length, stepSize]);
 
   return (
     <View style={styles.sectionWrapper}>
       {/* Upper Dark Crop-Rows Banner */}
       <ImageBackground
         source={bannerBg}
-        style={styles.bannerBg}
+        style={[styles.bannerBg, compact && styles.bannerBgCompact]}
         resizeMode="cover"
       >
         <View style={styles.bannerOverlay} />
 
-        <View style={styles.headerContainer}>
+        <View
+          style={[styles.headerContainer, compact && styles.headerContainerCompact]}
+        >
           <View style={styles.titleBlock}>
             <Text style={styles.eyebrow}>OUR PROJECTS</Text>
-            <Text style={styles.heading}>Worked We Have Done</Text>
+            <Text style={[styles.heading, compact && styles.headingCompact]}>
+              Worked We Have Done
+            </Text>
           </View>
 
           {/* Category Filter Pills */}
@@ -131,7 +141,7 @@ export function ProjectsCarouselSection() {
 
       {/* Overlapping Auto-Sliding Carousel */}
       <View
-        style={styles.carouselOuter}
+        style={[styles.carouselOuter, compact && styles.carouselOuterCompact]}
         onPointerEnter={() => setIsPaused(true)}
         onPointerLeave={() => setIsPaused(false)}
       >
@@ -139,13 +149,20 @@ export function ProjectsCarouselSection() {
           ref={scrollRef}
           horizontal
           showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.carouselTrack}
+          contentContainerStyle={[
+            styles.carouselTrack,
+            compact && styles.carouselTrackCompact,
+          ]}
           scrollEventThrottle={16}
         >
           {filteredProjects.map((item) => (
             <Pressable
               key={item.id}
-              style={styles.projectCard}
+              style={[
+                styles.projectCard,
+                compact && styles.projectCardCompact,
+                { width: cardWidth },
+              ]}
               onPress={() => setIsPaused((prev) => !prev)}
             >
               <Image
@@ -159,7 +176,7 @@ export function ProjectsCarouselSection() {
 
         {/* Left White Arrow */}
         <Pressable
-          style={[styles.arrowBtn, styles.arrowLeft]}
+          style={[styles.arrowBtn, styles.arrowLeft, compact && styles.arrowLeftCompact]}
           onPress={() => scrollToIndex(activeIndex - 1)}
           accessibilityLabel="Previous project"
         >
@@ -168,7 +185,11 @@ export function ProjectsCarouselSection() {
 
         {/* Right Green Arrow */}
         <Pressable
-          style={[styles.arrowBtn, styles.arrowRight]}
+          style={[
+            styles.arrowBtn,
+            styles.arrowRight,
+            compact && styles.arrowRightCompact,
+          ]}
           onPress={() => scrollToIndex(activeIndex + 1)}
           accessibilityLabel="Next project"
         >
@@ -177,7 +198,9 @@ export function ProjectsCarouselSection() {
       </View>
 
       {/* Lower White Transition */}
-      <View style={styles.lowerWhiteArea} />
+      <View
+        style={[styles.lowerWhiteArea, compact && styles.lowerWhiteAreaCompact]}
+      />
     </View>
   );
 }
@@ -304,5 +327,37 @@ const styles = StyleSheet.create({
     width: '100%',
     backgroundColor: COLORS.white,
     height: 44,
+  },
+  bannerBgCompact: {
+    height: 240,
+  },
+  headerContainerCompact: {
+    flexDirection: 'column',
+    alignItems: 'flex-start',
+    gap: 16,
+    paddingHorizontal: 20,
+    paddingBottom: 48,
+  },
+  headingCompact: {
+    fontSize: 26,
+  },
+  carouselOuterCompact: {
+    marginTop: -80,
+  },
+  carouselTrackCompact: {
+    paddingHorizontal: 20,
+  },
+  projectCardCompact: {
+    height: 195,
+    borderRadius: 20,
+  },
+  arrowLeftCompact: {
+    left: 8,
+  },
+  arrowRightCompact: {
+    right: 8,
+  },
+  lowerWhiteAreaCompact: {
+    height: 24,
   },
 });

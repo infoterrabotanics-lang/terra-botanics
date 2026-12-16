@@ -1,5 +1,12 @@
 import React from 'react';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import {
+  Image,
+  Pressable,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { COLORS, LAYOUT } from '../theme/colors';
 import {
@@ -15,13 +22,16 @@ const farmerPhoto = require('../../assets/images/farmer-soil.jpg');
 const seedlingsPhoto = require('../../assets/images/seedlings-soil.jpg');
 
 export function AboutSection({ onAboutLinkPress }: AboutSectionProps) {
+  const { width } = useWindowDimensions();
+  const compact = width < 900;
+
   return (
-    <View style={styles.sectionWrapper}>
-      <View style={styles.container}>
+    <View style={[styles.sectionWrapper, compact && styles.sectionWrapperCompact]}>
+      <View style={[styles.container, compact && styles.containerCompact]}>
         {/* Left Column */}
-        <View style={styles.leftColumn}>
+        <View style={[styles.leftColumn, compact && styles.leftColumnCompact]}>
           <Text style={styles.eyebrow}>ABOUT US</Text>
-          <Text style={styles.heading}>
+          <Text style={[styles.heading, compact && styles.headingCompact]}>
             Trusted by{'\n'}Progressive{'\n'}Farmers
           </Text>
           <View style={styles.sketchLeft}>
@@ -30,7 +40,7 @@ export function AboutSection({ onAboutLinkPress }: AboutSectionProps) {
         </View>
 
         {/* Right Column */}
-        <View style={styles.rightColumn}>
+        <View style={[styles.rightColumn, compact && styles.rightColumnCompact]}>
           {/* Intro Paragraph with Drop Cap W */}
           <View style={styles.introBlock}>
             <View style={styles.dropCapRow}>
@@ -50,19 +60,27 @@ export function AboutSection({ onAboutLinkPress }: AboutSectionProps) {
               </Text>
             </View>
 
-            <View style={styles.aboutLinkRow}>
+            <View
+              style={[styles.aboutLinkRow, compact && styles.aboutLinkRowCompact]}
+            >
               <Pressable onPress={onAboutLinkPress} style={styles.aboutLinkBtn}>
                 <Text style={styles.aboutLinkText}>About Us</Text>
               </Pressable>
-              <View style={styles.sketchRight} pointerEvents="none">
-                <BotanicalCauliflowerSketch />
-              </View>
+              {!compact ? (
+                <View style={styles.sketchRight} pointerEvents="none">
+                  <BotanicalCauliflowerSketch />
+                </View>
+              ) : null}
             </View>
           </View>
 
           {/* Dual Photo Cards + Overlapping 20 Years Circular Badge */}
-          <View style={styles.photosWrapper}>
-            <View style={styles.photoCardLeft}>
+          <View
+            style={[styles.photosWrapper, compact && styles.photosWrapperCompact]}
+          >
+            <View
+              style={[styles.photoCardLeft, compact && styles.photoCardCompact]}
+            >
               <Image
                 source={farmerPhoto}
                 style={styles.photoImage}
@@ -70,7 +88,9 @@ export function AboutSection({ onAboutLinkPress }: AboutSectionProps) {
               />
             </View>
 
-            <View style={styles.photoCardRight}>
+            <View
+              style={[styles.photoCardRight, compact && styles.photoCardCompact]}
+            >
               <Image
                 source={seedlingsPhoto}
                 style={styles.photoImage}
@@ -254,5 +274,44 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     textAlign: 'center',
     lineHeight: 19,
+  },
+  sectionWrapperCompact: {
+    paddingTop: 40,
+    paddingBottom: 48,
+  },
+  containerCompact: {
+    flexDirection: 'column',
+    gap: 24,
+    paddingHorizontal: 20,
+  },
+  leftColumnCompact: {
+    width: '100%',
+    minWidth: 0,
+    alignItems: 'center',
+  },
+  headingCompact: {
+    fontSize: 30,
+    lineHeight: 38,
+    textAlign: 'center',
+  },
+  rightColumnCompact: {
+    flex: undefined,
+    width: '100%',
+  },
+  aboutLinkRowCompact: {
+    justifyContent: 'center',
+  },
+  photosWrapperCompact: {
+    flexDirection: 'column',
+    gap: 16,
+  },
+  photoCardCompact: {
+    flex: undefined,
+    width: '100%',
+    height: 300,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    borderBottomLeftRadius: 24,
+    borderBottomRightRadius: 24,
   },
 });

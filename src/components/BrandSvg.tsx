@@ -5,6 +5,8 @@ import Svg, {
   Defs,
   LinearGradient,
   Path,
+  Pattern,
+  Rect,
   Stop,
 } from 'react-native-svg';
 
@@ -581,3 +583,100 @@ const bagStyles = StyleSheet.create({
     color: '#334155',
   },
 });
+
+/**
+ * Subtle tiled leaf pattern background for form and quote panels.
+ */
+export function LeafPatternBackground() {
+  return (
+    <Svg width="100%" height="100%" preserveAspectRatio="none">
+      <Defs>
+        <Pattern
+          id="tbLeafTile"
+          width={110}
+          height={110}
+          patternUnits="userSpaceOnUse"
+        >
+          {/* Main diagonal leaf */}
+          <Path
+            d="M24 78 C20 48 42 22 76 16 C74 52 52 74 24 78 Z"
+            fill="rgba(164, 182, 152, 0.14)"
+          />
+          <Path
+            d="M24 78 C44 54 60 36 74 18"
+            stroke="rgba(148, 168, 136, 0.22)"
+            strokeWidth={1.2}
+            strokeLinecap="round"
+            fill="none"
+          />
+          <Path
+            d="M40 60 L34 44 M52 46 L46 32 M44 54 L60 50 M56 42 L70 38"
+            stroke="rgba(148, 168, 136, 0.18)"
+            strokeWidth={1}
+            strokeLinecap="round"
+            fill="none"
+          />
+
+          {/* Secondary smaller leaf */}
+          <Path
+            d="M78 102 C74 84 86 68 104 64 C104 82 94 96 78 102 Z"
+            fill="rgba(164, 182, 152, 0.1)"
+          />
+          <Path
+            d="M78 102 C88 88 96 76 103 65"
+            stroke="rgba(148, 168, 136, 0.18)"
+            strokeWidth={1}
+            strokeLinecap="round"
+            fill="none"
+          />
+        </Pattern>
+      </Defs>
+      <Rect x="0" y="0" width="100%" height="100%" fill="url(#tbLeafTile)" />
+    </Svg>
+  );
+}
+
+/**
+ * Friendly illustrated farmer avatar badge for client testimonial cards.
+ */
+export function FarmerAvatarSvg({ size = 64 }: { size?: number }) {
+  return (
+    <View style={{ width: size, height: size, borderRadius: 16, overflow: 'hidden' }}>
+      <Svg width={size} height={size} viewBox="0 0 64 64" fill="none">
+        <Rect x="0" y="0" width="64" height="64" rx="16" fill="#E3F2E6" />
+        {/* Straw hat crown & brim */}
+        <Path
+          d="M22 22 C22 14 42 14 42 22 Z"
+          fill="#E6B86A"
+        />
+        <Path
+          d="M14 23 C22 20 42 20 50 23 C42 25 22 25 14 23 Z"
+          fill="#D4A04D"
+        />
+        {/* Head */}
+        <Circle cx="32" cy="29" r="7.5" fill="#F2C6A0" />
+        {/* Shirt & green farmer overalls */}
+        <Path
+          d="M18 58 C18 44 24 39 32 39 C40 39 46 44 46 58 Z"
+          fill="#F59E0B"
+        />
+        <Path
+          d="M23 41 L27 41 L27 58 L37 58 L37 41 L41 41 L41 58 L23 58 Z"
+          fill="#1B6E1D"
+        />
+        <Rect x="23" y="45" width="18" height="13" fill="#1B6E1D" />
+        {/* Small sprout held in hand */}
+        <Path
+          d="M21 48 L21 38"
+          stroke="#2E8B2D"
+          strokeWidth={1.6}
+          strokeLinecap="round"
+        />
+        <Path
+          d="M21 41 C17 40 16 36 19 35 C21 35 22 38 21 41 Z"
+          fill="#4CA63E"
+        />
+      </Svg>
+    </View>
+  );
+}

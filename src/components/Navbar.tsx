@@ -1,21 +1,153 @@
-import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { FontAwesome5, MaterialCommunityIcons } from '@expo/vector-icons';
+import React, { useState } from 'react';
+import {
+  Image,
+  Pressable,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from 'react-native';
+import { Feather, FontAwesome5, MaterialCommunityIcons } from '@expo/vector-icons';
 import { NAV_ITEMS } from '../data/landingData';
 import { COLORS, LAYOUT } from '../theme/colors';
-import { BrandMarkG } from './BrandSvg';
+
+const brandLogo = require('../../assets/logo-brand.png');
 
 interface NavbarProps {
   activeNavId: string;
   onSelectNav: (id: string) => void;
   sticky?: boolean;
+  inline?: boolean;
 }
 
 export function Navbar({
   activeNavId,
   onSelectNav,
   sticky = false,
+  inline = false,
 }: NavbarProps) {
+  const { width } = useWindowDimensions();
+  const compact = width < 900;
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  if (compact) {
+    return (
+      <View style={[styles.compactWrapper, sticky && styles.compactWrapperSticky]}>
+        <View style={styles.compactInner}>
+          <Pressable
+            style={styles.compactLogoRow}
+            onPress={() => onSelectNav('home')}
+          >
+            <Image
+              source={brandLogo}
+              style={styles.logoMarkCompact}
+              resizeMode="contain"
+            />
+            <View style={styles.logoTextGroup}>
+              <Text style={styles.logoTitle}>TERRABOTANICS</Text>
+              <Text style={styles.logoSubtitle}>ORGANIC FERTILIZER</Text>
+            </View>
+          </Pressable>
+
+          <Pressable
+            style={styles.compactMenuBtn}
+            onPress={() => setMenuOpen((prev) => !prev)}
+            accessibilityLabel={menuOpen ? 'Close menu' : 'Open menu'}
+          >
+            <Feather
+              name={menuOpen ? 'x' : 'menu'}
+              size={26}
+              color={COLORS.primaryGreen}
+            />
+          </Pressable>
+        </View>
+
+        {menuOpen ? (
+          <View style={styles.compactMenuPanel}>
+            {NAV_ITEMS.map((item) => {
+              const isActive = item.id === activeNavId;
+              return (
+                <Pressable
+                  key={item.id}
+                  style={styles.compactMenuItem}
+                  onPress={() => {
+                    setMenuOpen(false);
+                    onSelectNav(item.id);
+                  }}
+                >
+                  <MaterialCommunityIcons
+                    name="sprout-outline"
+                    size={18}
+                    color={isActive ? COLORS.primaryGreen : COLORS.textMuted}
+                  />
+                  <Text
+                    style={[styles.navLabel, isActive && styles.navLabelActive]}
+                  >
+                    {item.label}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        ) : null}
+      </View>
+    );
+  }
+
+  if (inline) {
+    return (
+      <View style={styles.inlineWrapper}>
+        <View style={styles.inlineInner}>
+          <Pressable
+            style={styles.inlineLogoRow}
+            onPress={() => onSelectNav('home')}
+          >
+            <Image
+              source={brandLogo}
+              style={styles.logoMarkInline}
+              resizeMode="contain"
+            />
+            <View style={styles.logoTextGroup}>
+              <Text style={styles.logoTitle}>TERRABOTANICS</Text>
+              <Text style={styles.logoSubtitle}>ORGANIC FERTILIZER</Text>
+            </View>
+          </Pressable>
+
+          <View style={styles.inlineNavRow}>
+            {NAV_ITEMS.map((item, index) => {
+              const isActive = item.id === activeNavId;
+              return (
+                <React.Fragment key={item.id}>
+                  <Pressable
+                    style={styles.navItem}
+                    onPress={() => onSelectNav(item.id)}
+                  >
+                    <MaterialCommunityIcons
+                      name="sprout-outline"
+                      size={17}
+                      color={isActive ? COLORS.primaryGreen : COLORS.textMuted}
+                    />
+                    <Text
+                      style={[
+                        styles.navLabel,
+                        isActive && styles.navLabelActive,
+                      ]}
+                    >
+                      {item.label}
+                    </Text>
+                  </Pressable>
+                  {index < NAV_ITEMS.length - 1 && (
+                    <View style={styles.diamondSeparator} />
+                  )}
+                </React.Fragment>
+              );
+            })}
+          </View>
+        </View>
+      </View>
+    );
+  }
+
   if (sticky) {
     return (
       <View style={styles.stickyWrapper}>
@@ -24,7 +156,11 @@ export function Navbar({
             style={styles.stickyLogoRow}
             onPress={() => onSelectNav('home')}
           >
-            <BrandMarkG size={38} />
+            <Image
+              source={brandLogo}
+              style={styles.logoMarkSticky}
+              resizeMode="contain"
+            />
             <View style={styles.logoTextGroup}>
               <Text style={styles.logoTitle}>TERRABOTANICS</Text>
               <Text style={styles.logoSubtitle}>ORGANIC FERTILIZER</Text>
@@ -94,7 +230,11 @@ export function Navbar({
       <View style={styles.navRow}>
         {/* Brand Logo Card */}
         <Pressable style={styles.logoCard} onPress={() => onSelectNav('home')}>
-          <BrandMarkG size={48} />
+          <Image
+            source={brandLogo}
+            style={styles.logoMarkDesktop}
+            resizeMode="contain"
+          />
           <View style={styles.logoTextGroup}>
             <Text style={styles.logoTitle}>TERRABOTANICS</Text>
             <Text style={styles.logoSubtitle}>ORGANIC FERTILIZER</Text>
@@ -138,6 +278,81 @@ export function Navbar({
 }
 
 const styles = StyleSheet.create({
+  logoMarkCompact: {
+    width: 69,
+    height: 44,
+  },
+  logoMarkInline: {
+    width: 82,
+    height: 52,
+  },
+  logoMarkSticky: {
+    width: 66,
+    height: 42,
+  },
+  logoMarkDesktop: {
+    width: 85,
+    height: 54,
+  },
+  compactWrapper: {
+    width: '100%',
+    backgroundColor: COLORS.white,
+    zIndex: 30,
+  },
+  compactWrapperSticky: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    borderBottomWidth: 1,
+    borderBottomColor: '#E8EDE9',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.08,
+    shadowRadius: 12,
+    elevation: 6,
+  },
+  compactInner: {
+    width: '100%',
+    maxWidth: LAYOUT.maxWidth,
+    alignSelf: 'center',
+    paddingHorizontal: 18,
+    paddingVertical: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+  },
+  compactLogoRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  compactMenuBtn: {
+    width: 44,
+    height: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 10,
+    borderWidth: 1.5,
+    borderColor: COLORS.primaryGreen,
+  },
+  compactMenuPanel: {
+    width: '100%',
+    backgroundColor: COLORS.white,
+    borderTopWidth: 1,
+    borderTopColor: '#EDF1ED',
+    paddingHorizontal: 18,
+    paddingVertical: 4,
+  },
+  compactMenuItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingVertical: 15,
+    borderBottomWidth: 1,
+    borderBottomColor: '#F1F5F1',
+  },
   stickyWrapper: {
     position: 'absolute',
     top: 0,
@@ -163,6 +378,35 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 24,
+  },
+  inlineWrapper: {
+    width: '100%',
+    backgroundColor: COLORS.white,
+    zIndex: 20,
+    alignItems: 'center',
+  },
+  inlineInner: {
+    width: '100%',
+    maxWidth: LAYOUT.maxWidth,
+    alignSelf: 'center',
+    paddingHorizontal: LAYOUT.sectionPaddingHorizontal,
+    paddingVertical: 20,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 24,
+    flexWrap: 'wrap',
+  },
+  inlineLogoRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  inlineNavRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 20,
+    flexWrap: 'wrap',
   },
   stickyLogoRow: {
     flexDirection: 'row',

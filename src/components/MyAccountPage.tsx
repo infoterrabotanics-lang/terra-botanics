@@ -7,6 +7,7 @@ import {
   StyleSheet,
   Text,
   TextInput,
+  useWindowDimensions,
   View,
 } from 'react-native';
 import { Feather } from '@expo/vector-icons';
@@ -76,6 +77,8 @@ export function MyAccountPage({
   onSelectNav,
   onScrollToTop,
 }: MyAccountPageProps) {
+  const { width } = useWindowDimensions();
+  const compact = width < 900;
   const [currentUser, setCurrentUser] = useState<User | null>(auth.currentUser);
   const [profile, setProfile] = useState<UserProfile | null>(null);
 
@@ -263,7 +266,7 @@ export function MyAccountPage({
   return (
     <View style={styles.pageRoot}>
       {/* Hero Banner with High-Contrast Green Seedlings Background */}
-      <View style={styles.heroBg}>
+      <View style={[styles.heroBg, compact && styles.heroBgCompact]}>
         <Image
           source={accountHeroBg}
           style={[
@@ -276,8 +279,10 @@ export function MyAccountPage({
 
         <Navbar activeNavId={activeNavId} onSelectNav={onSelectNav} />
 
-        <View style={styles.heroContent}>
-          <Text style={styles.heroTitle}>My account</Text>
+        <View style={[styles.heroContent, compact && styles.heroContentCompact]}>
+          <Text style={[styles.heroTitle, compact && styles.heroTitleCompact]}>
+            My account
+          </Text>
           <View style={styles.breadcrumbRow}>
             <Pressable onPress={() => onSelectNav('home')}>
               <Text style={styles.breadcrumbLink}>Home</Text>
@@ -293,12 +298,14 @@ export function MyAccountPage({
       </View>
 
       {/* Main Auth / Account Area */}
-      <View style={styles.cardsSection}>
+      <View style={[styles.cardsSection, compact && styles.cardsSectionCompact]}>
         {currentUser ? (
-          <View style={styles.loggedInContainer}>
-            <View style={styles.outerCard}>
-              <Text style={styles.cardHeading}>Welcome to Terrabotanics</Text>
-              <View style={styles.innerFormBox}>
+          <View style={[styles.loggedInContainer, compact && styles.loggedInContainerCompact]}>
+            <View style={[styles.outerCard, compact && styles.outerCardCompact]}>
+              <Text style={[styles.cardHeading, compact && styles.cardHeadingCompact]}>
+                Welcome to Terrabotanics
+              </Text>
+              <View style={[styles.innerFormBox, compact && styles.innerFormBoxCompact]}>
                 <View style={styles.accountDetailRow}>
                   <Text style={styles.detailLabel}>Name:</Text>
                   <Text style={styles.detailValue}>
@@ -318,7 +325,7 @@ export function MyAccountPage({
                   </View>
                 ) : null}
 
-                <View style={styles.accountActionsRow}>
+                <View style={[styles.accountActionsRow, compact && styles.accountActionsRowCompact]}>
                   <Pressable
                     style={styles.submitBtn}
                     onPress={() => onSelectNav('products')}
@@ -334,12 +341,14 @@ export function MyAccountPage({
             </View>
           </View>
         ) : (
-          <View style={styles.cardsContainer}>
+          <View style={[styles.cardsContainer, compact && styles.cardsContainerCompact]}>
             {/* Left Card: Login */}
-            <View style={styles.outerCard}>
-              <Text style={styles.cardHeading}>Login</Text>
+            <View style={[styles.outerCard, compact && styles.outerCardCompact]}>
+              <Text style={[styles.cardHeading, compact && styles.cardHeadingCompact]}>
+                Login
+              </Text>
 
-              <View style={styles.innerFormBox}>
+              <View style={[styles.innerFormBox, compact && styles.innerFormBoxCompact]}>
                 <Text style={styles.fieldLabel}>
                   Email address <Text style={styles.requiredStar}>*</Text>
                 </Text>
@@ -437,10 +446,12 @@ export function MyAccountPage({
             </View>
 
             {/* Right Card: Register */}
-            <View style={styles.outerCard}>
-              <Text style={styles.cardHeading}>Register</Text>
+            <View style={[styles.outerCard, compact && styles.outerCardCompact]}>
+              <Text style={[styles.cardHeading, compact && styles.cardHeadingCompact]}>
+                Register
+              </Text>
 
-              <View style={styles.innerFormBox}>
+              <View style={[styles.innerFormBox, compact && styles.innerFormBoxCompact]}>
                 <Text style={styles.fieldLabel}>
                   Full Name <Text style={styles.requiredStar}>*</Text>
                 </Text>
@@ -827,5 +838,41 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#2E9E33',
     fontWeight: '500',
+  },
+  heroBgCompact: {
+    minHeight: 250,
+  },
+  heroContentCompact: {
+    paddingHorizontal: 20,
+    paddingTop: 16,
+    paddingBottom: 52,
+  },
+  heroTitleCompact: {
+    fontSize: 30,
+  },
+  cardsSectionCompact: {
+    paddingTop: 32,
+    paddingBottom: 72,
+  },
+  loggedInContainerCompact: {
+    paddingHorizontal: 20,
+  },
+  cardsContainerCompact: {
+    flexDirection: 'column',
+    gap: 24,
+    paddingHorizontal: 20,
+  },
+  outerCardCompact: {
+    padding: 20,
+  },
+  cardHeadingCompact: {
+    fontSize: 26,
+    marginBottom: 18,
+  },
+  innerFormBoxCompact: {
+    padding: 18,
+  },
+  accountActionsRowCompact: {
+    flexWrap: 'wrap',
   },
 });
