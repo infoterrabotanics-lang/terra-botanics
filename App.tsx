@@ -9,23 +9,46 @@ import { ContactUsPage } from './src/components/ContactUsPage';
 import { HeroSection } from './src/components/HeroSection';
 import { MyAccountPage } from './src/components/MyAccountPage';
 import { Navbar } from './src/components/Navbar';
+import { ProductDetailPage } from './src/components/ProductDetailPage';
 import { ProjectsCarouselSection } from './src/components/ProjectsCarouselSection';
 import { ServicesSection } from './src/components/ServicesSection';
 import { ShopPage } from './src/components/ShopPage';
 import { TopSellingSection } from './src/components/TopSellingSection';
+import { getShopProduct, ShopCategory } from './src/data/shopData';
 import { COLORS } from './src/theme/colors';
 
 export default function App() {
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const [activeNavId, setActiveNavId] = useState<string>('home');
   const [currentPage, setCurrentPage] = useState<
-    'home' | 'about' | 'account' | 'contact' | 'blog' | 'products'
+    'home' | 'about' | 'account' | 'contact' | 'blog' | 'products' | 'product'
   >('home');
+  const [selectedProductId, setSelectedProductId] = useState<string | null>(
+    null
+  );
+  const [shopCategory, setShopCategory] = useState<ShopCategory | null>(null);
   const [scrollY, setScrollY] = useState<number>(0);
   const [viewportHeight, setViewportHeight] = useState<number>(800);
+  const pendingCallScroll = useRef(false);
+  const selectedProduct = selectedProductId
+    ? getShopProduct(selectedProductId)
+    : null;
 
   const scrollToTop = () => {
     scrollRef.current?.scrollTo({ y: 0, animated: true });
+  };
+
+  const openProduct = (productId: string) => {
+    setSelectedProductId(productId);
+    setActiveNavId('products');
+    setCurrentPage('product');
+    scrollToTop();
+  };
+
+  const openContactCall = () => {
+    pendingCallScroll.current = true;
+    setActiveNavId('contact');
+    setCurrentPage('contact');
   };
 
   const handleSelectNav = (id: string) => {
@@ -51,6 +74,7 @@ export default function App() {
       return;
     }
     if (id === 'products') {
+      setShopCategory(null);
       setCurrentPage('products');
       scrollToTop();
       return;
@@ -98,6 +122,16 @@ export default function App() {
             activeNavId={activeNavId}
             onSelectNav={handleSelectNav}
             onScrollToTop={scrollToTop}
+            onCallSectionLayout={(y) => {
+              if (!pendingCallScroll.current) {
+                return;
+              }
+              pendingCallScroll.current = false;
+              scrollRef.current?.scrollTo({
+                y: Math.max(0, y - 88),
+                animated: true,
+              });
+            }}
           />
         ) : currentPage === 'blog' ? (
           <BlogPage
@@ -109,6 +143,22 @@ export default function App() {
           <ShopPage
             activeNavId={activeNavId}
             onSelectNav={handleSelectNav}
+            onScrollToTop={scrollToTop}
+            onOpenProduct={(product) => openProduct(product.id)}
+            initialCategory={shopCategory}
+          />
+        ) : currentPage === 'product' && selectedProduct ? (
+          <ProductDetailPage
+            product={selectedProduct}
+            activeNavId={activeNavId}
+            onSelectNav={handleSelectNav}
+            onOpenCategory={(category) => {
+              setShopCategory(category);
+              setActiveNavId('products');
+              setCurrentPage('products');
+              scrollToTop();
+            }}
+            onContactForPrice={openContactCall}
             onScrollToTop={scrollToTop}
           />
         ) : (
@@ -124,6 +174,7 @@ export default function App() {
 
             <TopSellingSection
               onScrollToTop={() => handleSelectNav('home')}
+              onOpenProduct={openProduct}
             />
 
             <ServicesSection />
