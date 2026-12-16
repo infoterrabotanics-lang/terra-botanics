@@ -48,7 +48,7 @@ export const SHOP_PRODUCTS: ShopProduct[] = [
     id: 'azospirillum',
     name: 'Azospirillum (Bio Fertilizers)-IS:14806',
     subtitle: 'Azospirillum',
-    image: require('../../assets/images/AZOTOBACTOR.png'),
+    image: require('../../assets/images/azosphrilium.png'),
     category: 'Bio-Fertilizers',
     price: 520,
     popularity: 88,
