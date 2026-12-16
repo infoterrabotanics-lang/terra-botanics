@@ -57,6 +57,12 @@ export const NAV_ITEMS: NavItem[] = [
   { id: 'account', label: 'My Account', href: '#account' },
 ];
 
+export const SOCIAL_LINKS = {
+  facebook: 'https://www.facebook.com/profile.php?id=61597390181449',
+  instagram: 'https://www.instagram.com/terr.abotanics',
+  youtube: 'https://www.youtube.com/channel/UCs1xHsLt4AYvE9ZiyVaQ1aA',
+};
+
 export const HERO_SLIDES: HeroSlide[] = [
   {
     id: 'slide-1',

@@ -1,6 +1,7 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Linking, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { FontAwesome5 } from '@expo/vector-icons';
+import { SOCIAL_LINKS } from '../data/landingData';
 import { COLORS, LAYOUT } from '../theme/colors';
 
 interface FooterSectionProps {
@@ -40,13 +41,25 @@ export function FooterSection({ onSelectNav }: FooterSectionProps) {
             fertility.
           </Text>
           <View style={styles.socialRow}>
-            <Pressable style={styles.socialIcon} accessibilityLabel="Facebook">
+            <Pressable
+              style={styles.socialIcon}
+              accessibilityLabel="Facebook"
+              onPress={() => Linking.openURL(SOCIAL_LINKS.facebook)}
+            >
               <FontAwesome5 name="facebook" size={16} color={COLORS.white} />
             </Pressable>
-            <Pressable style={styles.socialIcon} accessibilityLabel="YouTube">
+            <Pressable
+              style={styles.socialIcon}
+              accessibilityLabel="YouTube"
+              onPress={() => Linking.openURL(SOCIAL_LINKS.youtube)}
+            >
               <FontAwesome5 name="youtube" size={16} color={COLORS.white} />
             </Pressable>
-            <Pressable style={styles.socialIcon} accessibilityLabel="Instagram">
+            <Pressable
+              style={styles.socialIcon}
+              accessibilityLabel="Instagram"
+              onPress={() => Linking.openURL(SOCIAL_LINKS.instagram)}
+            >
               <FontAwesome5 name="instagram" size={16} color={COLORS.white} />
             </Pressable>
           </View>

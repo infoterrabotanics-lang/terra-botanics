@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import {
   Image,
+  Linking,
   Pressable,
   StyleSheet,
   Text,
@@ -8,7 +9,7 @@ import {
   View,
 } from 'react-native';
 import { Feather, FontAwesome5, MaterialCommunityIcons } from '@expo/vector-icons';
-import { NAV_ITEMS } from '../data/landingData';
+import { NAV_ITEMS, SOCIAL_LINKS } from '../data/landingData';
 import { COLORS, LAYOUT } from '../theme/colors';
 
 const brandLogo = require('../../assets/logo-brand.png');
@@ -211,15 +212,27 @@ export function Navbar({
             <Text style={styles.welcomeText}>Welcome to Terrabotanics!</Text>
           </View>
           <View style={styles.socialRibbon}>
-            <Pressable style={styles.socialBtn} accessibilityLabel="Facebook">
+            <Pressable
+              style={styles.socialBtn}
+              accessibilityLabel="Facebook"
+              onPress={() => Linking.openURL(SOCIAL_LINKS.facebook)}
+            >
               <FontAwesome5 name="facebook-f" size={12} color={COLORS.white} />
             </Pressable>
             <View style={styles.socialDivider} />
-            <Pressable style={styles.socialBtn} accessibilityLabel="Instagram">
+            <Pressable
+              style={styles.socialBtn}
+              accessibilityLabel="Instagram"
+              onPress={() => Linking.openURL(SOCIAL_LINKS.instagram)}
+            >
               <FontAwesome5 name="instagram" size={13} color={COLORS.white} />
             </Pressable>
             <View style={styles.socialDivider} />
-            <Pressable style={styles.socialBtn} accessibilityLabel="YouTube">
+            <Pressable
+              style={styles.socialBtn}
+              accessibilityLabel="YouTube"
+              onPress={() => Linking.openURL(SOCIAL_LINKS.youtube)}
+            >
               <FontAwesome5 name="youtube" size={13} color={COLORS.white} />
             </Pressable>
           </View>
