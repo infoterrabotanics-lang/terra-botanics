@@ -283,22 +283,56 @@ export function AboutUsPage({
         <View style={[styles.introContainer, compact && styles.introContainerCompact]}>
           <View style={styles.introTextCol}>
             <Text style={styles.bodyText}>
-              <Text style={styles.boldText}>Terrabotanics</Text> is an organic
-              manure and soil nutrition venture headquartered in{' '}
-              <Text style={styles.boldText}>Bundi, Rajasthan</Text>, with
-              production rooted at{' '}
-              <Text style={styles.boldText}>
-                Dhabhai Krishi Farm, Bambori
-              </Text>
-              . We focus on replacing harsh chemical inputs with living,
-              nutrient-dense organic fertilizers that rebuild soil structure.
+              <Text style={styles.boldText}>Dhartika</Text>, the flagship
+              organic manure and soil nutrition product line of{' '}
+              <Text style={styles.boldText}>Terrabotanics Enterprises</Text>,
+              focuses on replacing harsh chemical inputs with living,
+              nutrient-dense organic fertilizers that rebuild soil structure
+              and restore ecological balance. Guided by a farmer-first mindset,
+              we offer a comprehensive portfolio of biological and organic
+              inputs—including Vermicompost, Neem Cake Manure, Castorseed Cake,
+              PROM (Phosphate Rich Organic Manure), City Compost, Bio-Enriched
+              Organic Manure, and microbial bio-fertilizers such as
+              Azospirillum and Azotobacter—tailored to support Indian crops and
+              long-term land health.
             </Text>
 
             <Text style={styles.bodyText}>
-              With a farmer-first mindset,{' '}
-              <Text style={styles.boldText}>Terrabotanics</Text> produces
-              Vermicompost, Neem Cake Manure, PROM, and bio-enriched compost
-              blends tailored to support Indian crops and long-term land health.
+              At the core of our production is vermicomposting—a natural,
+              earthworm-driven biological process that transforms agricultural
+              and livestock waste into humus-rich, microbially active compost.
+              Unlike synthetic fertilizers that deliver short-term nutrient
+              spikes while depleting soil life over time, Dhartika organic
+              manures and living bio-fertilizers enrich the soil microbiome,
+              improve water-holding capacity, enhance aeration, and release
+              essential macro- and micronutrients slowly and steadily
+              throughout the crop cycle.
+            </Text>
+
+            <Text style={styles.bodyText}>
+              In practical field use, Dhartika products work together to restore
+              soil organic carbon, balance soil pH, and reverse the hardening
+              caused by prolonged chemical usage. While Vermicompost, City
+              Compost, and Bio-Enriched Organic Manure build deep humus and
+              supply bio-available NPK alongside humic acids, PROM delivers
+              natural phosphorus enrichment, and Neem Cake and Castorseed Cake
+              provide slow-release organic nitrogen along with natural root
+              resilience against soil-borne pests and nematodes. Complementing
+              these organic bases, living microbial inoculants like
+              Azospirillum and Azotobacter fix atmospheric nitrogen naturally
+              around the root zone, stimulating vigorous root development,
+              flowering, and nutrient uptake across cereals, pulses,
+              vegetables, orchards, nurseries, and home gardens.
+            </Text>
+
+            <Text style={styles.bodyText}>
+              Through circular waste-to-wealth production—converting
+              agricultural, livestock, and biodegradable municipal residues into
+              high-value farm nutrition—Terrabotanics Enterprises, through its
+              Dhartika range, is committed to advancing sustainable farming,
+              helping farmers reduce synthetic fertilizer dependency, cultivate
+              climate-resilient soils, and pass healthier, more fertile farmland
+              on to future generations.
             </Text>
           </View>
 
